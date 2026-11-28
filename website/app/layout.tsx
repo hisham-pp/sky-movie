@@ -98,7 +98,7 @@ export default function RootLayout({
         url: siteUrl,
         applicationCategory: "MultimediaApplication",
         operatingSystem: "Windows 10+, macOS 11+, Linux (Ubuntu, Debian, Fedora, Arch)",
-        softwareVersion: "0.10.11",
+        softwareVersion: "1.0.1",
         license: "https://opensource.org/licenses/MIT",
         downloadUrl: "https://github.com/hisham-pp/sky-movie/releases",
         offers: {

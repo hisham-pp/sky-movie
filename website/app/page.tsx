@@ -115,7 +115,7 @@ export default function Home() {
             Sky Movie
           </Link>
           <span className="hidden lg:inline-block text-xs text-white/40 border border-white/10 px-2.5 py-0.5 rounded-full font-mono">
-            v{latestRelease?.version || "0.10.11"}
+            v{latestRelease?.version || "1.0.1"}
           </span>
         </div>
         <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-7">
