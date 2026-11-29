@@ -40,6 +40,31 @@ function resolveElectronVersion() {
   return electronPkg.version;
 }
 
+function dereferenceSymlinks(rootDir) {
+  if (!fs.existsSync(rootDir)) return 0;
+  let count = 0;
+  const stack = [rootDir];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    const entries = fs.readdirSync(current, { withFileTypes: true });
+    for (const entry of entries) {
+      const fullPath = path.join(current, entry.name);
+      if (entry.isSymbolicLink()) {
+        const realTarget = fs.realpathSync(fullPath);
+        fs.rmSync(fullPath, { recursive: true, force: true });
+        fs.cpSync(realTarget, fullPath, { recursive: true, dereference: true });
+        count += 1;
+        continue;
+      }
+      if (entry.isDirectory()) {
+        if (entry.name === '.next' || entry.name === 'build' || entry.name === 'prebuilds') continue;
+        stack.push(fullPath);
+      }
+    }
+  }
+  return count;
+}
+
 function findPackageDirs(rootDir, packageName) {
   const matches = [];
   if (!fs.existsSync(rootDir)) return matches;
@@ -64,8 +89,26 @@ function findPackageDirs(rootDir, packageName) {
   return matches;
 }
 
+function resolvePrebuildBin(pkgDir) {
+  try {
+    return require.resolve('prebuild-install/bin.js', {
+      paths: [pkgDir, path.dirname(pkgDir), appDir, repoRoot]
+    });
+  } catch {
+    const pnpmDir = path.join(repoRoot, 'node_modules', '.pnpm');
+    if (fs.existsSync(pnpmDir)) {
+      const match = fs.readdirSync(pnpmDir).find((name) => name.startsWith('prebuild-install@'));
+      if (match) {
+        const candidate = path.join(pnpmDir, match, 'node_modules', 'prebuild-install', 'bin.js');
+        if (fs.existsSync(candidate)) return candidate;
+      }
+    }
+    throw new Error('Cannot find prebuild-install/bin.js');
+  }
+}
+
 function installPrebuild({ pkgDir, runtime, target, platform, arch }) {
-  const prebuildBin = require.resolve('prebuild-install/bin.js', { paths: [pkgDir, appDir, repoRoot] });
+  const prebuildBin = resolvePrebuildBin(pkgDir);
   const args = [prebuildBin, '--runtime', runtime];
   if (target) args.push('--target', target);
   args.push('--platform', platform, '--arch', arch, '--force');
@@ -98,6 +141,11 @@ if (fs.existsSync(srcPublic)) {
   console.log('✓ Copied public to .next/standalone/desktop-app/public');
 }
 
+const derefCount = dereferenceSymlinks(standaloneDir);
+if (derefCount > 0) {
+  console.log(`✓ Dereferenced ${derefCount} symlink(s) in .next/standalone`);
+}
+
 console.log(`Preparing native modules for Electron ${electronVersion} (${targetPlatform}-${targetArch})...`);
 
 const betterSqliteDirs = findPackageDirs(standaloneDir, 'better-sqlite3');
@@ -117,7 +165,8 @@ for (const sqliteDir of betterSqliteDirs) {
     console.log(`✓ Installed Electron prebuild for better-sqlite3 in ${path.relative(standaloneDir, sqliteDir)}`);
   } catch (prebuildErr) {
     console.warn(`prebuild-install failed for better-sqlite3 (${prebuildErr.message}), falling back to electron-rebuild...`);
-    const rebuildBin = require.resolve('@electron/rebuild/lib/cli.js', { paths: [appDir, repoRoot] });
+    const rebuildMain = require.resolve('@electron/rebuild', { paths: [appDir, repoRoot] });
+    const rebuildBin = path.join(path.dirname(rebuildMain), 'cli.js');
     execFileSync(
       process.execPath,
       [rebuildBin, '-v', electronVersion, '-a', targetArch, '-w', 'better-sqlite3', '-m', path.resolve(sqliteDir, '../..'), '-f'],
