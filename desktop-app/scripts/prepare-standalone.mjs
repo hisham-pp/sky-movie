@@ -51,8 +51,34 @@ function pruneStandaloneBloat(rootDir, targetPlatform, targetArch) {
   if (!fs.existsSync(rootDir)) return 0;
   let removed = 0;
 
-  const buildToolNames = new Set(['nw-gyp', 'node-gyp', 'typescript', 'prebuild-install', 'esbuild', '@esbuild', '@types']);
-  const buildToolPnpmPrefixes = ['nw-gyp@', 'node-gyp@', 'typescript@', 'prebuild-install@', 'esbuild@', '@esbuild+', '@types+'];
+  const buildToolNames = new Set([
+    'nw-gyp',
+    'node-gyp',
+    'cmake-js',
+    'typescript',
+    'prebuild-install',
+    'esbuild',
+    '@esbuild',
+    '@types',
+    'jest',
+    '@jest',
+    'puppeteer',
+    '@puppeteer'
+  ]);
+  const buildToolPnpmPrefixes = [
+    'nw-gyp@',
+    'node-gyp@',
+    'cmake-js@',
+    'typescript@',
+    'prebuild-install@',
+    'esbuild@',
+    '@esbuild+',
+    '@types+',
+    'jest@',
+    '@jest+',
+    'puppeteer@',
+    '@puppeteer+'
+  ];
   const sharpPlatformPrefixes = ['sharp-linux', 'sharp-darwin', 'sharp-win32', 'sharp-libvips-'];
 
   const stack = [rootDir];
@@ -74,6 +100,10 @@ function pruneStandaloneBloat(rootDir, targetPlatform, targetArch) {
           removed += 1;
           continue;
         }
+      } else if (base === 'node-datachannel' && entry.name === 'node_modules') {
+        fs.rmSync(fullPath, { recursive: true, force: true });
+        removed += 1;
+        continue;
       } else if (base === 'node_modules' && buildToolNames.has(entry.name)) {
         fs.rmSync(fullPath, { recursive: true, force: true });
         removed += 1;
@@ -217,6 +247,11 @@ if (prunedCount > 0) {
 const derefCount = dereferenceSymlinks(standaloneDir);
 if (derefCount > 0) {
   console.log(`✓ Dereferenced ${derefCount} symlink(s) in .next/standalone`);
+}
+
+const postDerefPruned = pruneStandaloneBloat(standaloneDir, targetPlatform, targetArch);
+if (postDerefPruned > 0) {
+  console.log(`✓ Pruned ${postDerefPruned} nested build-only / foreign-platform entries after dereference`);
 }
 
 console.log(`Preparing native modules for Electron ${electronVersion} (${targetPlatform}-${targetArch})...`);
