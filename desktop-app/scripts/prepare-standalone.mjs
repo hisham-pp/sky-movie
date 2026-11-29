@@ -40,6 +40,70 @@ function resolveElectronVersion() {
   return electronPkg.version;
 }
 
+function isMatchingSharpPlatform(name, targetPlatform, targetArch) {
+  const targetSuffix = `${targetPlatform}-${targetArch}`;
+  if (name.endsWith(targetSuffix)) return true;
+  if (targetPlatform === 'linux' && name.endsWith(`linuxmusl-${targetArch}`)) return true;
+  return false;
+}
+
+function pruneStandaloneBloat(rootDir, targetPlatform, targetArch) {
+  if (!fs.existsSync(rootDir)) return 0;
+  let removed = 0;
+
+  const buildToolNames = new Set(['nw-gyp', 'node-gyp', 'typescript', 'prebuild-install', 'esbuild', '@esbuild', '@types']);
+  const buildToolPnpmPrefixes = ['nw-gyp@', 'node-gyp@', 'typescript@', 'prebuild-install@', 'esbuild@', '@esbuild+', '@types+'];
+  const sharpPlatformPrefixes = ['sharp-linux', 'sharp-darwin', 'sharp-win32', 'sharp-libvips-'];
+
+  const stack = [rootDir];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    const base = path.basename(current);
+    const entries = fs.readdirSync(current, { withFileTypes: true });
+
+    for (const entry of entries) {
+      const fullPath = path.join(current, entry.name);
+
+      if (base === '.pnpm') {
+        const isBuildTool = buildToolPnpmPrefixes.some((p) => entry.name.startsWith(p));
+        const isForeignSharp =
+          (entry.name.startsWith('@img+sharp-') || entry.name.startsWith('@img+sharp-libvips-')) &&
+          !isMatchingSharpPlatform(entry.name.split('@')[1] ? entry.name.slice(0, entry.name.lastIndexOf('@')) : entry.name, targetPlatform, targetArch);
+        if (isBuildTool || isForeignSharp) {
+          fs.rmSync(fullPath, { recursive: true, force: true });
+          removed += 1;
+          continue;
+        }
+      } else if (base === 'node_modules' && buildToolNames.has(entry.name)) {
+        fs.rmSync(fullPath, { recursive: true, force: true });
+        removed += 1;
+        continue;
+      } else if (base === '@img') {
+        const isSharpBinary = sharpPlatformPrefixes.some((p) => entry.name.startsWith(p));
+        if (isSharpBinary && !isMatchingSharpPlatform(entry.name, targetPlatform, targetArch)) {
+          fs.rmSync(fullPath, { recursive: true, force: true });
+          removed += 1;
+          continue;
+        }
+      } else if (base === 'prebuilds' && entry.isDirectory()) {
+        const targetSubdir = `${targetPlatform}-${targetArch}`;
+        if (entry.name !== targetSubdir && !(targetPlatform === 'darwin' && entry.name === 'darwin-x64+arm64')) {
+          fs.rmSync(fullPath, { recursive: true, force: true });
+          removed += 1;
+          continue;
+        }
+      }
+
+      if (entry.isDirectory() && !entry.isSymbolicLink()) {
+        if (entry.name === '.next' || entry.name === 'build') continue;
+        stack.push(fullPath);
+      }
+    }
+  }
+
+  return removed;
+}
+
 function dereferenceSymlinks(rootDir) {
   if (!fs.existsSync(rootDir)) return 0;
   let count = 0;
@@ -50,6 +114,10 @@ function dereferenceSymlinks(rootDir) {
     for (const entry of entries) {
       const fullPath = path.join(current, entry.name);
       if (entry.isSymbolicLink()) {
+        if (!fs.existsSync(fullPath)) {
+          fs.rmSync(fullPath, { recursive: true, force: true });
+          continue;
+        }
         const realTarget = fs.realpathSync(fullPath);
         fs.rmSync(fullPath, { recursive: true, force: true });
         fs.cpSync(realTarget, fullPath, { recursive: true, dereference: true });
@@ -139,6 +207,11 @@ if (fs.existsSync(srcPublic)) {
   fs.mkdirSync(destPublic, { recursive: true });
   fs.cpSync(srcPublic, destPublic, { recursive: true });
   console.log('✓ Copied public to .next/standalone/desktop-app/public');
+}
+
+const prunedCount = pruneStandaloneBloat(standaloneDir, targetPlatform, targetArch);
+if (prunedCount > 0) {
+  console.log(`✓ Pruned ${prunedCount} build-only / foreign-platform entries from .next/standalone`);
 }
 
 const derefCount = dereferenceSymlinks(standaloneDir);
