@@ -163,6 +163,44 @@ function dereferenceSymlinks(rootDir) {
   return count;
 }
 
+function hoistPnpmPackages(standaloneRoot) {
+  const rootNodeModules = path.join(standaloneRoot, 'node_modules');
+  const pnpmDir = path.join(rootNodeModules, '.pnpm');
+  if (!fs.existsSync(pnpmDir)) return 0;
+
+  let hoisted = 0;
+  for (const storeEntry of fs.readdirSync(pnpmDir, { withFileTypes: true })) {
+    if (!storeEntry.isDirectory()) continue;
+    const storeNodeModules = path.join(pnpmDir, storeEntry.name, 'node_modules');
+    if (!fs.existsSync(storeNodeModules)) continue;
+
+    for (const pkgEntry of fs.readdirSync(storeNodeModules, { withFileTypes: true })) {
+      if (pkgEntry.name === '.bin') continue;
+      const srcPath = path.join(storeNodeModules, pkgEntry.name);
+
+      if (pkgEntry.name.startsWith('@') && pkgEntry.isDirectory()) {
+        const destScopeDir = path.join(rootNodeModules, pkgEntry.name);
+        fs.mkdirSync(destScopeDir, { recursive: true });
+        for (const scopedPkg of fs.readdirSync(srcPath, { withFileTypes: true })) {
+          const destPkg = path.join(destScopeDir, scopedPkg.name);
+          if (!fs.existsSync(destPkg)) {
+            fs.cpSync(path.join(srcPath, scopedPkg.name), destPkg, { recursive: true, dereference: true });
+            hoisted += 1;
+          }
+        }
+      } else {
+        const destPkg = path.join(rootNodeModules, pkgEntry.name);
+        if (!fs.existsSync(destPkg)) {
+          fs.cpSync(srcPath, destPkg, { recursive: true, dereference: true });
+          hoisted += 1;
+        }
+      }
+    }
+  }
+  fs.rmSync(pnpmDir, { recursive: true, force: true });
+  return hoisted;
+}
+
 function findPackageDirs(rootDir, packageName) {
   const matches = [];
   if (!fs.existsSync(rootDir)) return matches;
@@ -252,6 +290,11 @@ if (derefCount > 0) {
 const postDerefPruned = pruneStandaloneBloat(standaloneDir, targetPlatform, targetArch);
 if (postDerefPruned > 0) {
   console.log(`✓ Pruned ${postDerefPruned} nested build-only / foreign-platform entries after dereference`);
+}
+
+const hoistedCount = hoistPnpmPackages(standaloneDir);
+if (hoistedCount > 0) {
+  console.log(`✓ Hoisted ${hoistedCount} pnpm package(s) into .next/standalone/node_modules`);
 }
 
 console.log(`Preparing native modules for Electron ${electronVersion} (${targetPlatform}-${targetArch})...`);
