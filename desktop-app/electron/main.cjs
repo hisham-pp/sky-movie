@@ -2,9 +2,11 @@ const { app, BrowserWindow, shell, ipcMain, Menu } = require('electron');
 const path = require('node:path');
 const { fork } = require('node:child_process');
 const http = require('node:http');
+const mpvService = require('./mpv.cjs');
 
 let serverProcess = null;
 let mainWindow = null;
+let activeServerUrl = '';
 
 function getAvailablePort() {
   return new Promise((resolve, reject) => {
@@ -146,6 +148,26 @@ ipcMain.on('window:move-by', (_event, { deltaX, deltaY }) => {
   mainWindow.setPosition(Math.round(x + deltaX), Math.round(y + deltaY));
 });
 
+ipcMain.handle('mpv:is-available', () => mpvService.isAvailable);
+ipcMain.handle('mpv:open', (event, req) => {
+  let filePath = req.filePath;
+  if (typeof filePath === 'string' && filePath.startsWith('/') && activeServerUrl) {
+    filePath = `${activeServerUrl}${filePath}`;
+  }
+  mpvService.openFile(filePath, event.sender, req.renderWidth, req.renderHeight);
+});
+ipcMain.handle('mpv:close', () => mpvService.closeSession());
+ipcMain.handle('mpv:play', () => mpvService.play());
+ipcMain.handle('mpv:pause', () => mpvService.pause());
+ipcMain.handle('mpv:seek', (_event, seconds) => mpvService.seek(seconds));
+ipcMain.handle('mpv:set-volume', (_event, volume) => mpvService.setVolume(volume));
+ipcMain.handle('mpv:set-audio-track', (_event, id) => mpvService.setAudioTrack(id));
+ipcMain.handle('mpv:set-sub-track', (_event, id) => mpvService.setSubTrack(id));
+ipcMain.handle('mpv:set-speed', (_event, speed) => mpvService.setSpeed(speed));
+ipcMain.handle('mpv:set-render-size', (_event, width, height) => mpvService.setRenderSize(width, height));
+ipcMain.handle('mpv:set-sub-file', (_event, subPath) => mpvService.setSubFile(subPath));
+ipcMain.handle('mpv:set-audio-filter', (_event, filter) => mpvService.setAudioFilter(filter));
+
 app.whenReady().then(async () => {
   try {
     process.env.SKY_MOVIE_DATA_DIR = app.getPath('userData');
@@ -157,6 +179,7 @@ app.whenReady().then(async () => {
       serverUrl = `http://127.0.0.1:${port}`;
     }
 
+    activeServerUrl = serverUrl;
     await waitForServer(serverUrl);
     await createWindow(serverUrl);
 
@@ -173,6 +196,7 @@ app.whenReady().then(async () => {
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
+    mpvService.closeSession();
     if (serverProcess) {
       serverProcess.kill();
       serverProcess = null;
@@ -182,6 +206,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
+  mpvService.closeSession();
   if (serverProcess) {
     serverProcess.kill();
     serverProcess = null;

@@ -12,3 +12,34 @@ contextBridge.exposeInMainWorld('electronWindow', {
     return () => ipcRenderer.removeListener('window:maximized-change', handler);
   }
 });
+
+contextBridge.exposeInMainWorld('electronMpv', {
+  isAvailable: () => ipcRenderer.invoke('mpv:is-available'),
+  open: (req) => ipcRenderer.invoke('mpv:open', req),
+  close: () => ipcRenderer.invoke('mpv:close'),
+  play: () => ipcRenderer.invoke('mpv:play'),
+  pause: () => ipcRenderer.invoke('mpv:pause'),
+  seek: (seconds) => ipcRenderer.invoke('mpv:seek', seconds),
+  setVolume: (volume) => ipcRenderer.invoke('mpv:set-volume', volume),
+  setAudioTrack: (id) => ipcRenderer.invoke('mpv:set-audio-track', id),
+  setSubTrack: (id) => ipcRenderer.invoke('mpv:set-sub-track', id),
+  setSpeed: (speed) => ipcRenderer.invoke('mpv:set-speed', speed),
+  setRenderSize: (width, height) => ipcRenderer.invoke('mpv:set-render-size', width, height),
+  setSubFile: (subPath) => ipcRenderer.invoke('mpv:set-sub-file', subPath),
+  setAudioFilter: (filter) => ipcRenderer.invoke('mpv:set-audio-filter', filter),
+  onFrame: (cb) => {
+    const handler = (_event, rgba, width, height) => cb(rgba, width, height);
+    ipcRenderer.on('mpv:frame', handler);
+    return () => ipcRenderer.removeListener('mpv:frame', handler);
+  },
+  onEvent: (cb) => {
+    const handler = (_event, ev) => cb(ev);
+    ipcRenderer.on('mpv:event', handler);
+    return () => ipcRenderer.removeListener('mpv:event', handler);
+  },
+  onTracks: (cb) => {
+    const handler = (_event, tracks) => cb(tracks);
+    ipcRenderer.on('mpv:tracks', handler);
+    return () => ipcRenderer.removeListener('mpv:tracks', handler);
+  }
+});
