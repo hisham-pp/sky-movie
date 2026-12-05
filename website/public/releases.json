@@ -1,7 +1,143 @@
 {
-  "latestVersion": "1.0.2",
-  "updatedAt": "2026-11-29T12:02:09.072Z",
+  "latestVersion": "1.0.3",
+  "updatedAt": "2026-12-05T07:01:36.983Z",
   "releases": [
+    {
+      "version": "1.0.3",
+      "releasedAt": "2026-11-29T13:22:54Z",
+      "storageProvider": "github-releases",
+      "storageFolderUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3",
+      "sourceCommit": {
+        "sha": "main",
+        "message": "Release 1.0.3"
+      },
+      "notes": "Sky Movie 1.0.3",
+      "changes": [
+        "- restore native libmpv playback via Electron IPC (Hisham)"
+      ],
+      "artifacts": [
+        {
+          "platform": "linux",
+          "arch": "x64",
+          "kind": "deb",
+          "fileName": "Sky-Movie-1.0.3-amd64.deb",
+          "size": 116559984,
+          "sha256": null,
+          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v1.0.3/Sky-Movie-1.0.3-amd64.deb",
+          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3"
+        },
+        {
+          "platform": "windows",
+          "arch": "arm64",
+          "kind": "installer",
+          "fileName": "Sky-Movie-1.0.3-arm64-Setup.exe",
+          "size": 99718846,
+          "sha256": null,
+          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v1.0.3/Sky-Movie-1.0.3-arm64-Setup.exe",
+          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3"
+        },
+        {
+          "platform": "linux",
+          "arch": "arm64",
+          "kind": "appimage",
+          "fileName": "Sky-Movie-1.0.3-arm64.AppImage",
+          "size": 132364634,
+          "sha256": null,
+          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v1.0.3/Sky-Movie-1.0.3-arm64.AppImage",
+          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3"
+        },
+        {
+          "platform": "linux",
+          "arch": "arm64",
+          "kind": "deb",
+          "fileName": "Sky-Movie-1.0.3-arm64.deb",
+          "size": 97605576,
+          "sha256": null,
+          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v1.0.3/Sky-Movie-1.0.3-arm64.deb",
+          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3"
+        },
+        {
+          "platform": "macos",
+          "arch": "arm64",
+          "kind": "dmg",
+          "fileName": "Sky-Movie-1.0.3-arm64.dmg",
+          "size": 137005313,
+          "sha256": null,
+          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v1.0.3/Sky-Movie-1.0.3-arm64.dmg",
+          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3"
+        },
+        {
+          "platform": "linux",
+          "arch": "arm64",
+          "kind": "tar.gz",
+          "fileName": "Sky-Movie-1.0.3-arm64.tar.gz",
+          "size": 123167743,
+          "sha256": null,
+          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v1.0.3/Sky-Movie-1.0.3-arm64.tar.gz",
+          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3"
+        },
+        {
+          "platform": "macos",
+          "arch": "arm64",
+          "kind": "zip",
+          "fileName": "Sky-Movie-1.0.3-arm64.zip",
+          "size": 135255742,
+          "sha256": null,
+          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v1.0.3/Sky-Movie-1.0.3-arm64.zip",
+          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3"
+        },
+        {
+          "platform": "windows",
+          "arch": "x64",
+          "kind": "installer",
+          "fileName": "Sky-Movie-1.0.3-x64-Setup.exe",
+          "size": 111923992,
+          "sha256": null,
+          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v1.0.3/Sky-Movie-1.0.3-x64-Setup.exe",
+          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3"
+        },
+        {
+          "platform": "macos",
+          "arch": "x64",
+          "kind": "dmg",
+          "fileName": "Sky-Movie-1.0.3-x64.dmg",
+          "size": 134104627,
+          "sha256": null,
+          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v1.0.3/Sky-Movie-1.0.3-x64.dmg",
+          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3"
+        },
+        {
+          "platform": "linux",
+          "arch": "x64",
+          "kind": "tar.gz",
+          "fileName": "Sky-Movie-1.0.3-x64.tar.gz",
+          "size": 138031565,
+          "sha256": null,
+          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v1.0.3/Sky-Movie-1.0.3-x64.tar.gz",
+          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3"
+        },
+        {
+          "platform": "macos",
+          "arch": "x64",
+          "kind": "zip",
+          "fileName": "Sky-Movie-1.0.3-x64.zip",
+          "size": 132338083,
+          "sha256": null,
+          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v1.0.3/Sky-Movie-1.0.3-x64.zip",
+          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3"
+        },
+        {
+          "platform": "linux",
+          "arch": "ia32",
+          "kind": "appimage",
+          "fileName": "Sky-Movie-1.0.3-x86_64.AppImage",
+          "size": 147652276,
+          "sha256": null,
+          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v1.0.3/Sky-Movie-1.0.3-x86_64.AppImage",
+          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.3"
+        }
+      ]
+    },
     {
       "version": "1.0.2",
       "releasedAt": "2026-11-29T09:53:03Z",
@@ -904,147 +1040,6 @@
           "sha256": null,
           "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.9.1/Sky-Movie-0.9.1-x64-Setup.exe",
           "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.9.1"
-        }
-      ]
-    },
-    {
-      "version": "0.8.4",
-      "releasedAt": "2026-08-04T18:01:08Z",
-      "storageProvider": "github-releases",
-      "storageFolderUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4",
-      "sourceCommit": {
-        "sha": "main",
-        "message": "Release 0.8.4"
-      },
-      "notes": "Sky Movie 0.8.4",
-      "changes": [
-        "- auto-suggest the download for the visitor's system (#58) (Hisham)",
-        "- clean vertical download stack + correct arch labels (#58) (Hisham)",
-        "- clean vertical download stack + correct arch labels (#58) (Hisham)",
-        "- Fix time display height to match button height in YouTube skin (Hisham)",
-        "- refactor(website): expose all builds as cards, highlight the detected one (#58) (Hisham)",
-        "- chore(release): publish Sky Movie 0.8.3 downloads from GitHub (Sky Movie)"
-      ],
-      "artifacts": [
-        {
-          "platform": "linux",
-          "arch": "x64",
-          "kind": "deb",
-          "fileName": "Sky-Movie-0.8.4-amd64.deb",
-          "size": 107870456,
-          "sha256": null,
-          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.8.4/Sky-Movie-0.8.4-amd64.deb",
-          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4"
-        },
-        {
-          "platform": "windows",
-          "arch": "arm64",
-          "kind": "installer",
-          "fileName": "Sky-Movie-0.8.4-arm64-Setup.exe",
-          "size": 172775069,
-          "sha256": null,
-          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.8.4/Sky-Movie-0.8.4-arm64-Setup.exe",
-          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4"
-        },
-        {
-          "platform": "linux",
-          "arch": "arm64",
-          "kind": "appimage",
-          "fileName": "Sky-Movie-0.8.4-arm64.AppImage",
-          "size": 142348621,
-          "sha256": null,
-          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.8.4/Sky-Movie-0.8.4-arm64.AppImage",
-          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4"
-        },
-        {
-          "platform": "linux",
-          "arch": "arm64",
-          "kind": "deb",
-          "fileName": "Sky-Movie-0.8.4-arm64.deb",
-          "size": 102456408,
-          "sha256": null,
-          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.8.4/Sky-Movie-0.8.4-arm64.deb",
-          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4"
-        },
-        {
-          "platform": "macos",
-          "arch": "arm64",
-          "kind": "dmg",
-          "fileName": "Sky-Movie-0.8.4-arm64.dmg",
-          "size": 139265656,
-          "sha256": null,
-          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.8.4/Sky-Movie-0.8.4-arm64.dmg",
-          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4"
-        },
-        {
-          "platform": "linux",
-          "arch": "arm64",
-          "kind": "tar.gz",
-          "fileName": "Sky-Movie-0.8.4-arm64.tar.gz",
-          "size": 132592915,
-          "sha256": null,
-          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.8.4/Sky-Movie-0.8.4-arm64.tar.gz",
-          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4"
-        },
-        {
-          "platform": "macos",
-          "arch": "arm64",
-          "kind": "zip",
-          "fileName": "Sky-Movie-0.8.4-arm64.zip",
-          "size": 135846064,
-          "sha256": null,
-          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.8.4/Sky-Movie-0.8.4-arm64.zip",
-          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4"
-        },
-        {
-          "platform": "windows",
-          "arch": "x64",
-          "kind": "installer",
-          "fileName": "Sky-Movie-0.8.4-x64-Setup.exe",
-          "size": 178501061,
-          "sha256": null,
-          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.8.4/Sky-Movie-0.8.4-x64-Setup.exe",
-          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4"
-        },
-        {
-          "platform": "macos",
-          "arch": "x64",
-          "kind": "dmg",
-          "fileName": "Sky-Movie-0.8.4-x64.dmg",
-          "size": 144082411,
-          "sha256": null,
-          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.8.4/Sky-Movie-0.8.4-x64.dmg",
-          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4"
-        },
-        {
-          "platform": "linux",
-          "arch": "x64",
-          "kind": "tar.gz",
-          "fileName": "Sky-Movie-0.8.4-x64.tar.gz",
-          "size": 132607137,
-          "sha256": null,
-          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.8.4/Sky-Movie-0.8.4-x64.tar.gz",
-          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4"
-        },
-        {
-          "platform": "macos",
-          "arch": "x64",
-          "kind": "zip",
-          "fileName": "Sky-Movie-0.8.4-x64.zip",
-          "size": 140689520,
-          "sha256": null,
-          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.8.4/Sky-Movie-0.8.4-x64.zip",
-          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4"
-        },
-        {
-          "platform": "linux",
-          "arch": "ia32",
-          "kind": "appimage",
-          "fileName": "Sky-Movie-0.8.4-x86_64.AppImage",
-          "size": 142088398,
-          "sha256": null,
-          "downloadUrl": "https://github.com/hisham-pp/sky-movie/releases/download/v0.8.4/Sky-Movie-0.8.4-x86_64.AppImage",
-          "webViewUrl": "https://github.com/hisham-pp/sky-movie/releases/tag/v0.8.4"
         }
       ]
     }
