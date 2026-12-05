@@ -34,6 +34,7 @@ export const UpdatesSettings = memo(function UpdatesSettings() {
     try {
       const result = await queries.checkForUpdates();
       setUpdateCheckResult(result);
+      setUpdateStatus((prev) => (prev === 'checking' ? 'idle' : prev));
     } catch {
       setUpdateStatus('error');
     }

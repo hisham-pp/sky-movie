@@ -43,3 +43,17 @@ contextBridge.exposeInMainWorld('electronMpv', {
     return () => ipcRenderer.removeListener('mpv:tracks', handler);
   }
 });
+
+contextBridge.exposeInMainWorld('electronUpdater', {
+  checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  downloadUpdate: () => ipcRenderer.invoke('update:download'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  getStatus: () => ipcRenderer.invoke('update:status'),
+  dismissNotification: () => ipcRenderer.invoke('update:dismiss'),
+  openExternalUrl: (url) => ipcRenderer.invoke('app:open-external', url),
+  onProgress: (cb) => {
+    const handler = (_event, event) => cb(event);
+    ipcRenderer.on('update:progress', handler);
+    return () => ipcRenderer.removeListener('update:progress', handler);
+  }
+});

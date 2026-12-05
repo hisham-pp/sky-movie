@@ -3,10 +3,12 @@ const path = require('node:path');
 const { fork } = require('node:child_process');
 const http = require('node:http');
 const mpvService = require('./mpv.cjs');
+const { UpdateService } = require('./updater.cjs');
 
 let serverProcess = null;
 let mainWindow = null;
 let activeServerUrl = '';
+const updateService = new UpdateService(() => mainWindow);
 
 function getAvailablePort() {
   return new Promise((resolve, reject) => {
@@ -168,6 +170,17 @@ ipcMain.handle('mpv:set-render-size', (_event, width, height) => mpvService.setR
 ipcMain.handle('mpv:set-sub-file', (_event, subPath) => mpvService.setSubFile(subPath));
 ipcMain.handle('mpv:set-audio-filter', (_event, filter) => mpvService.setAudioFilter(filter));
 
+ipcMain.handle('update:check', () => updateService.checkForUpdates(false));
+ipcMain.handle('update:download', () => updateService.downloadUpdate());
+ipcMain.handle('update:install', () => updateService.installUpdate());
+ipcMain.handle('update:status', () => updateService.getStatus());
+ipcMain.handle('update:dismiss', () => updateService.dismissUpdateNotification());
+ipcMain.handle('app:open-external', (_event, url) => {
+  if (typeof url === 'string' && (url.startsWith('http://') || url.startsWith('https://'))) {
+    return shell.openExternal(url);
+  }
+});
+
 app.whenReady().then(async () => {
   try {
     process.env.SKY_MOVIE_DATA_DIR = app.getPath('userData');
@@ -182,6 +195,7 @@ app.whenReady().then(async () => {
     activeServerUrl = serverUrl;
     await waitForServer(serverUrl);
     await createWindow(serverUrl);
+    updateService.startPeriodicChecks();
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) {
@@ -206,6 +220,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('before-quit', () => {
+  updateService.stopPeriodicChecks();
   mpvService.closeSession();
   if (serverProcess) {
     serverProcess.kill();

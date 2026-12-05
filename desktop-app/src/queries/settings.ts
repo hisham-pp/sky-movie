@@ -61,26 +61,54 @@ export async function syncLibrary(request: SyncRequest): Promise<SyncResult | nu
   });
 }
 
-// Update stubs for Web runtime
+interface ElectronUpdaterBridge {
+  checkForUpdates(): Promise<UpdateCheckResult>;
+  downloadUpdate(): Promise<void>;
+  installUpdate(): Promise<void>;
+  getStatus(): Promise<UpdateStatus>;
+  dismissNotification(): Promise<void>;
+  openExternalUrl(url: string): Promise<void>;
+  onProgress(cb: (event: UpdateProgressEvent) => void): () => void;
+}
+
+function getElectronUpdater(): ElectronUpdaterBridge | undefined {
+  if (typeof window === 'undefined') return undefined;
+  return (window as unknown as { electronUpdater?: ElectronUpdaterBridge }).electronUpdater;
+}
+
 export async function checkForUpdates(): Promise<UpdateCheckResult> {
+  const updater = getElectronUpdater();
+  if (updater) return updater.checkForUpdates();
+
   return {
     hasUpdate: false,
-    currentVersion: '0.11.2',
-    latestVersion: '0.11.2',
+    currentVersion: '1.0.3',
+    latestVersion: '1.0.3',
     releaseInfo: null
   };
 }
-export async function downloadUpdate(): Promise<void> {}
-export async function installUpdate(): Promise<void> {}
-export async function getUpdateStatus(): Promise<UpdateStatus> {
-  return 'idle';
+export async function downloadUpdate(): Promise<void> {
+  await getElectronUpdater()?.downloadUpdate();
 }
-export async function dismissUpdateNotification(): Promise<void> {}
-export function onUpdateProgress(_cb: (event: UpdateProgressEvent) => void): () => void {
-  return () => {};
+export async function installUpdate(): Promise<void> {
+  await getElectronUpdater()?.installUpdate();
+}
+export async function getUpdateStatus(): Promise<UpdateStatus> {
+  return (await getElectronUpdater()?.getStatus()) ?? 'idle';
+}
+export async function dismissUpdateNotification(): Promise<void> {
+  await getElectronUpdater()?.dismissNotification();
+}
+export function onUpdateProgress(cb: (event: UpdateProgressEvent) => void): () => void {
+  return getElectronUpdater()?.onProgress(cb) ?? (() => {});
 }
 
 export async function openExternalUrl(url: string): Promise<void> {
+  const updater = getElectronUpdater();
+  if (updater) {
+    await updater.openExternalUrl(url);
+    return;
+  }
   if (typeof window !== 'undefined') {
     window.open(url, '_blank', 'noopener,noreferrer');
   }

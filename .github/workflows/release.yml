@@ -176,12 +176,14 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ secrets.RELEASE_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Download all artifacts (current run)
         if: ${{ !inputs.from_run_id }}
@@ -257,7 +259,21 @@ jobs:
           git pull --ff-only origin main
           bash scripts/update-release-manifest.sh "${{ steps.version.outputs.TAG }}"
           git add website/public/releases.json
-          git diff --cached --quiet || git commit -m "chore(release): publish Sky Movie ${{ steps.version.outputs.VERSION }} downloads from GitHub"
-          git push origin main || echo "::warning::Could not push manifest update to main directly (branch ruleset active). Run 'pnpm run release:github' locally to update website/public/releases.json."
+          if git diff --cached --quiet; then
+            echo "website/public/releases.json already up to date."
+            exit 0
+          fi
+          git commit -m "chore(release): publish Sky Movie ${{ steps.version.outputs.VERSION }} downloads from GitHub"
+          if ! git push origin main; then
+            BRANCH="chore/release-${{ steps.version.outputs.VERSION }}"
+            git checkout -B "$BRANCH"
+            git push -f origin "$BRANCH"
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(release): publish Sky Movie ${{ steps.version.outputs.VERSION }} downloads" \
+              --body "Automated release manifest update for \`${{ steps.version.outputs.TAG }}\` (created because direct push to \`main\` is restricted by branch rules)." || true
+          fi
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASE_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
