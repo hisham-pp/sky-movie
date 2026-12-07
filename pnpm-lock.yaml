@@ -110,8 +110,8 @@ importers:
         specifier: ^15.3.0
         version: 15.5.19(@babel/core@7.29.7)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       pulse-analytics-sdk:
-        specifier: ^0.3.0
-        version: 0.3.0(react@19.2.7)
+        specifier: ^0.3.2
+        version: 0.3.2(react@19.2.7)
       react:
         specifier: ^19.0.0
         version: 19.2.7
@@ -2543,8 +2543,8 @@ packages:
   proper-lockfile@4.1.2:
     resolution: {integrity: sha512-TjNPblN4BwAWMXU8s9AEz4JmQxnD1NNL7bNOY/AKUzyamc379FWASUhc/K1pL2noVb+XmZKLL68cjzLsiOAMaA==}
 
-  pulse-analytics-sdk@0.3.0:
-    resolution: {integrity: sha512-5/i9i4G7rNUhAnVqA63fwqcak8Fn/JtNAHxfy6RBnyVNxZixydbERkM3mAAqwFOaD4TozvY+GTSJoYqozcbIkg==}
+  pulse-analytics-sdk@0.3.2:
+    resolution: {integrity: sha512-pYBFQyFG53tsDMmK7sGkJkEhC6FKaLoiIlCedvbE2Chj36rNjhaQlqC00Y5jPmGfME3a95ssL1qp4qGu74FYow==}
     peerDependencies:
       react: '>=18.0.0'
 
@@ -5568,7 +5568,7 @@ snapshots:
       retry: 0.12.0
       signal-exit: 3.0.7
 
-  pulse-analytics-sdk@0.3.0(react@19.2.7):
+  pulse-analytics-sdk@0.3.2(react@19.2.7):
     dependencies:
       react: 19.2.7
 
