@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import Image from 'next/image';
 import { ImageModal } from './ExpandableImage';
+import { trackScreenshotZoom, trackShowcaseTabSwitch } from './pulse-events';
 
 const TABS = [
   { id: 'movies',    label: 'Movies',      icon: 'movie'         },
@@ -99,6 +100,16 @@ export function AppShowcase() {
 
   const close = useCallback(() => setModal(false), []);
 
+  const handleSelectTab = (nextTab: TabId, label: string) => {
+    setTab(nextTab);
+    trackShowcaseTabSwitch({ tab: nextTab, label });
+  };
+
+  const handleZoomOpen = () => {
+    setModal(true);
+    trackScreenshotZoom({ section: 'app_showcase', alt: current.alt });
+  };
+
   return (
     <div className="relative max-w-5xl mx-auto">
       {/* Tab switcher — one connected pill; the active tab carries a progress
@@ -108,7 +119,7 @@ export function AppShowcase() {
           {TABS.map(t => (
             <button
               key={t.id}
-              onClick={() => setTab(t.id)}
+              onClick={() => handleSelectTab(t.id, t.label)}
               className={`relative overflow-hidden inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-150 active:scale-95 whitespace-nowrap ${
                 tab === t.id
                   ? 'bg-primary/15 text-primary'
@@ -144,7 +155,7 @@ export function AppShowcase() {
           priority={tab === 'movies' && safeSlide === 0}
           className="w-full h-auto block rounded-[20px] cursor-zoom-in"
           style={{ animation: 'showcaseSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1)' }}
-          onClick={() => setModal(true)}
+          onClick={handleZoomOpen}
           draggable={false}
         />
 

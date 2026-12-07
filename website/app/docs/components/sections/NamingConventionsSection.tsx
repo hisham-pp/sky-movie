@@ -1,14 +1,21 @@
 'use client';
 
 import { useState } from "react";
+import { trackDocsNamingInteract } from "../../../pulse-events";
 
 export function NamingConventionsSection() {
   const [activeTab, setActiveTab] = useState<"movies" | "shows">("movies");
   const [copiedText, setCopiedText] = useState<string | null>(null);
 
-  const handleCopy = (text: string, id: string) => {
+  const handleSwitchTab = (nextTab: "movies" | "shows") => {
+    setActiveTab(nextTab);
+    trackDocsNamingInteract({ action: "switch_tab", tab: nextTab });
+  };
+
+  const handleCopy = (text: string, id: string, tab: "movies" | "shows") => {
     navigator.clipboard.writeText(text);
     setCopiedText(id);
+    trackDocsNamingInteract({ action: "copy_format", tab });
     setTimeout(() => setCopiedText(null), 2000);
   };
 
@@ -23,7 +30,7 @@ export function NamingConventionsSection() {
       <div className="flex gap-2 p-1 bg-surface-container-lowest/80 border border-white/5 rounded-2xl w-fit">
         <button
           id="tab-btn-movies"
-          onClick={() => setActiveTab("movies")}
+          onClick={() => handleSwitchTab("movies")}
           className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 ${
             activeTab === "movies"
               ? "bg-primary text-on-primary shadow-lg shadow-primary/10"
@@ -35,7 +42,7 @@ export function NamingConventionsSection() {
         </button>
         <button
           id="tab-btn-shows"
-          onClick={() => setActiveTab("shows")}
+          onClick={() => handleSwitchTab("shows")}
           className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 ${
             activeTab === "shows"
               ? "bg-primary text-on-primary shadow-lg shadow-primary/10"
@@ -59,7 +66,7 @@ export function NamingConventionsSection() {
             <div className="flex justify-between items-center text-xs font-semibold text-white/40 uppercase">
               <span>Recommended Format</span>
               <button
-                onClick={() => handleCopy("Movie Title (Year).ext", "movie-format")}
+                onClick={() => handleCopy("Movie Title (Year).ext", "movie-format", "movies")}
                 className="text-primary hover:text-white transition-colors flex items-center gap-1.5"
               >
                 <span className="material-symbols-outlined text-sm">content_copy</span>
@@ -135,7 +142,7 @@ export function NamingConventionsSection() {
             <div className="flex justify-between items-center text-xs font-semibold text-white/40 uppercase">
               <span>Recommended Format</span>
               <button
-                onClick={() => handleCopy("Show Title - SXXEXX - Episode Name.ext", "show-format")}
+                onClick={() => handleCopy("Show Title - SXXEXX - Episode Name.ext", "show-format", "shows")}
                 className="text-primary hover:text-white transition-colors flex items-center gap-1.5"
               >
                 <span className="material-symbols-outlined text-sm">content_copy</span>

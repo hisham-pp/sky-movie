@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { trackAppDownload } from "./pulse-events";
 
 export interface DownloadArtifact {
   platform: string; // 'macos' | 'windows' | 'linux'
@@ -124,7 +125,13 @@ interface Card {
   recommended: boolean;
 }
 
-export function SmartDownload({ artifacts }: { artifacts: DownloadArtifact[] }) {
+export function SmartDownload({
+  artifacts,
+  version,
+}: {
+  artifacts: DownloadArtifact[];
+  version?: string;
+}) {
   const [detected, setDetected] = useState<OS | null>(null);
   const [arch, setArch] = useState<Arch | null>(null);
 
@@ -156,6 +163,17 @@ export function SmartDownload({ artifacts }: { artifacts: DownloadArtifact[] }) 
             key={card.artifact.downloadUrl}
             href={card.artifact.downloadUrl}
             download
+            onClick={() =>
+              trackAppDownload({
+                platform: card.os,
+                arch: effectiveArch(card.artifact),
+                kind: card.kind,
+                version: version ?? "latest",
+                fileName: card.artifact.fileName,
+                recommended: card.recommended,
+                source: "home_smart_download",
+              })
+            }
             className={`group flex items-center gap-3.5 rounded-2xl px-5 py-3.5 transition-all ${
               card.recommended
                 ? "bg-primary/[0.12] border border-primary/50 ring-1 ring-primary/30 shadow-lg shadow-primary/10 hover:bg-primary/20"

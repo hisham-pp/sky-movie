@@ -2,17 +2,20 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
+import { trackScreenshotZoom } from './pulse-events';
 
 export function ExpandableImage({
   src,
   alt,
   className,
   wrapperClassName,
+  section = 'showcase',
 }: {
   src: string;
   alt: string;
   className?: string;
   wrapperClassName?: string;
+  section?: string;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -33,7 +36,10 @@ export function ExpandableImage({
     <>
       <div
         className={`relative group cursor-zoom-in ${wrapperClassName ?? ''}`}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpen(true);
+          trackScreenshotZoom({ section, alt });
+        }}
       >
         <Image src={src} alt={alt} width={1920} height={1080} className={className} priority />
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20 rounded-inherit">

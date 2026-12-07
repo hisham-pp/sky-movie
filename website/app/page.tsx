@@ -4,6 +4,8 @@ import Image from "next/image";
 import { PlayerCarousel } from "./PlayerCarousel";
 import { AppShowcase } from "./AppShowcase";
 import { SmartDownload } from "./SmartDownload";
+import { FaqAccordion } from "./FaqAccordion";
+import { pulseEventAttrs } from "./pulse-attrs";
 
 const repoUrl = "https://github.com/hisham-pp/sky-movie";
 const siteUrl = "https://sky-movie-website.vercel.app";
@@ -128,7 +130,13 @@ export default function Home() {
           <a className="text-secondary font-label-md hover:text-primary transition-colors text-sm" href="#guides">Guides</a>
           <a className="text-secondary font-label-md hover:text-primary transition-colors text-sm" href="#faq">FAQ</a>
           <Link className="text-secondary font-label-md hover:text-primary transition-colors text-sm" href="/docs">Docs</Link>
-          <a className="px-5 py-2 bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 text-primary font-label-md transition-all flex items-center gap-2 text-sm" href={repoUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            className="px-5 py-2 bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 text-primary font-label-md transition-all flex items-center gap-2 text-sm"
+            href={repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            {...pulseEventAttrs("github_repo_click", { target: "repo", location: "header_nav" }, { immediate: true })}
+          >
             <span className="material-symbols-outlined text-sm">code</span>
             GitHub
           </a>
@@ -166,7 +174,11 @@ export default function Home() {
               The free, local-first desktop application for managing movies and TV shows, tracking playlists and watch history, downloading supported YouTube videos with yt-dlp, and playing high-fidelity media using native libmpv on Windows, macOS, and Linux.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <a className="w-full sm:w-auto px-8 py-4 bg-primary text-on-primary font-label-md text-base rounded-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20" href="#downloads">
+              <a
+                className="w-full sm:w-auto px-8 py-4 bg-primary text-on-primary font-label-md text-base rounded-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
+                href="#downloads"
+                {...pulseEventAttrs("download_cta_click", { location: "hero" }, { immediate: true })}
+              >
                 <span className="material-symbols-outlined">download</span>
                 Download Free for Desktop
               </a>
@@ -404,7 +416,11 @@ export default function Home() {
                     </li>
                   </ul>
                   <div className="flex items-center gap-4">
-                    <a href="#downloads" className="px-6 py-3 bg-primary text-on-primary font-label-md rounded-xl text-sm hover:scale-105 active:scale-95 transition-all">
+                    <a
+                      href="#downloads"
+                      {...pulseEventAttrs("download_cta_click", { location: "ytdl_section" }, { immediate: true })}
+                      className="px-6 py-3 bg-primary text-on-primary font-label-md rounded-xl text-sm hover:scale-105 active:scale-95 transition-all"
+                    >
                       Download Sky Movie
                     </a>
                     <Link href="/docs#youtube" className="text-secondary hover:text-white text-sm font-label-md flex items-center gap-1 transition-colors">
@@ -762,24 +778,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="space-y-4">
-            {faqItems.map((faq, index) => (
-              <details
-                key={index}
-                className="glass-panel p-6 rounded-2xl border-white/5 group hover:border-white/10 transition-colors [&_summary::-webkit-details-marker]:hidden"
-              >
-                <summary className="flex items-center justify-between cursor-pointer list-none text-white font-semibold text-lg gap-4">
-                  <span>{faq.question}</span>
-                  <span className="material-symbols-outlined text-primary text-xl group-open:rotate-180 transition-transform flex-shrink-0">
-                    expand_more
-                  </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-white/5 text-secondary text-sm leading-relaxed">
-                  <p>{faq.answer}</p>
-                </div>
-              </details>
-            ))}
-          </div>
+          <FaqAccordion items={faqItems} />
         </section>
 
         {/* Downloads Section */}
@@ -830,7 +829,10 @@ export default function Home() {
                     </p>
                   </div>
                 </div>
-                <SmartDownload artifacts={latestRelease?.artifacts ?? []} />
+                <SmartDownload
+                  artifacts={latestRelease?.artifacts ?? []}
+                  version={latestRelease?.version}
+                />
               </div>
 
               {secondRelease && (
@@ -863,6 +865,7 @@ export default function Home() {
                 href="https://github.com/hisham-pp/sky-movie/releases"
                 target="_blank"
                 rel="noopener noreferrer"
+                {...pulseEventAttrs("github_repo_click", { target: "releases", location: "downloads_footer" }, { immediate: true })}
                 className="text-secondary hover:text-white transition-colors flex items-center gap-1"
               >
                 GitHub Releases Page
@@ -912,23 +915,47 @@ export default function Home() {
             <h4 className="text-white font-label-md mb-6 uppercase tracking-widest text-[11px]">Open Source</h4>
             <ul className="space-y-3.5 text-sm text-secondary">
               <li>
-                <a className="hover:text-primary transition-colors flex items-center gap-1.5" href={repoUrl} target="_blank" rel="noopener noreferrer">
+                <a
+                  className="hover:text-primary transition-colors flex items-center gap-1.5"
+                  href={repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  {...pulseEventAttrs("github_repo_click", { target: "repo", location: "footer_links" }, { immediate: true })}
+                >
                   GitHub Repository
                   <span className="material-symbols-outlined text-xs">open_in_new</span>
                 </a>
               </li>
               <li>
-                <a className="hover:text-primary transition-colors" href="https://github.com/hisham-pp/sky-movie/releases" target="_blank" rel="noopener noreferrer">
+                <a
+                  className="hover:text-primary transition-colors"
+                  href="https://github.com/hisham-pp/sky-movie/releases"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  {...pulseEventAttrs("github_repo_click", { target: "releases", location: "footer_links" }, { immediate: true })}
+                >
                   Releases &amp; Binaries
                 </a>
               </li>
               <li>
-                <a className="hover:text-primary transition-colors" href="https://github.com/hisham-pp/sky-movie/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">
+                <a
+                  className="hover:text-primary transition-colors"
+                  href="https://github.com/hisham-pp/sky-movie/blob/main/LICENSE"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  {...pulseEventAttrs("github_repo_click", { target: "license", location: "footer_links" }, { immediate: true })}
+                >
                   MIT License
                 </a>
               </li>
               <li>
-                <a className="hover:text-primary transition-colors" href="https://github.com/hisham-pp/sky-movie/issues" target="_blank" rel="noopener noreferrer">
+                <a
+                  className="hover:text-primary transition-colors"
+                  href="https://github.com/hisham-pp/sky-movie/issues"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  {...pulseEventAttrs("github_repo_click", { target: "issues", location: "footer_links" }, { immediate: true })}
+                >
                   Report an Issue
                 </a>
               </li>
@@ -941,7 +968,14 @@ export default function Home() {
             &copy; 2026 Sky Movie Project. Free and open source under the MIT License.
           </p>
           <div className="flex items-center gap-4">
-            <a className="text-secondary hover:text-white transition-colors" href={repoUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub Repository">
+            <a
+              className="text-secondary hover:text-white transition-colors"
+              href={repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub Repository"
+              {...pulseEventAttrs("github_repo_click", { target: "repo", location: "footer_social" }, { immediate: true })}
+            >
               <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
             </a>
           </div>

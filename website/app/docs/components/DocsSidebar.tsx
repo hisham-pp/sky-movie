@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from "react";
+import { pulseEventAttrs } from "../../pulse-attrs";
 
 const repoUrl = "https://github.com/hisham-pp/sky-movie";
 
@@ -64,6 +65,7 @@ export function DocsSidebar() {
           href={repoUrl}
           target="_blank"
           rel="noopener noreferrer"
+          {...pulseEventAttrs("github_repo_click", { target: "repo", location: "docs_sidebar" }, { immediate: true })}
           className="flex items-center justify-center gap-2 w-full py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-primary font-medium text-sm transition-all"
         >
           <span className="material-symbols-outlined text-lg">code</span>

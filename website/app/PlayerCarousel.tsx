@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { ImageModal } from './ExpandableImage';
+import { trackPlayerSkinPreview, trackScreenshotZoom } from './pulse-events';
 
 interface Slide {
   src: string;
@@ -58,8 +59,12 @@ export function PlayerCarousel() {
   const [hovered, setHovered] = useState(false);
   const [modal,   setModal]   = useState(false);
 
-  const prev  = () => setActive(i => (i - 1 + SLIDES.length) % SLIDES.length);
-  const next  = () => setActive(i => (i + 1) % SLIDES.length);
+  const selectSlide = (nextIdx: number, trigger: 'prev' | 'next' | 'dot') => {
+    setActive(nextIdx);
+    trackPlayerSkinPreview({ skin: SLIDES[nextIdx].label, trigger });
+  };
+  const prev = () => selectSlide((active - 1 + SLIDES.length) % SLIDES.length, 'prev');
+  const next = () => selectSlide((active + 1) % SLIDES.length, 'next');
   const close = useCallback(() => setModal(false), []);
 
   useEffect(() => {
@@ -92,7 +97,10 @@ export function PlayerCarousel() {
           quality={90}
           priority={active === 0}
           className="w-full h-auto block cursor-zoom-in"
-          onClick={() => setModal(true)}
+          onClick={() => {
+            setModal(true);
+            trackScreenshotZoom({ section: 'player_carousel', alt: slide.alt });
+          }}
           draggable={false}
         />
 
@@ -148,7 +156,7 @@ export function PlayerCarousel() {
         {SLIDES.map((s, i) => (
           <button
             key={i}
-            onClick={() => setActive(i)}
+            onClick={() => selectSlide(i, 'dot')}
             aria-label={s.label}
             className="transition-all duration-200 active:scale-90"
             style={{

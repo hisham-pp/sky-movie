@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from "react";
+import { pulseEventAttrs } from "../pulse-attrs";
+import { trackAppDownload } from "../pulse-events";
 
 type ReleasePlatform = "windows" | "macos" | "linux" | "unknown";
 
@@ -49,6 +51,22 @@ export default function WhatsNewClient({ releases, latestVersion }: WhatsNewClie
     const major = parseInt(match[1]);
     return major < 1;
   };
+
+  const trackReleaseDownload = (
+    version: string,
+    artifact: ReleaseArtifact,
+    source: "whats_new_latest" | "whats_new_archive",
+  ) => {
+    trackAppDownload({
+      platform: artifact.platform,
+      arch: artifact.arch,
+      kind: artifact.kind,
+      version,
+      fileName: artifact.fileName,
+      recommended: false,
+      source,
+    });
+  };
   
   return (
     <section className="max-w-5xl mx-auto">
@@ -95,11 +113,12 @@ export default function WhatsNewClient({ releases, latestVersion }: WhatsNewClie
                 <p className="text-xs text-secondary uppercase tracking-widest mb-2">Source Commit</p>
                 <p className="text-primary font-mono text-sm mb-3">{shortSha(latestRelease.sourceCommit?.sha)}</p>
                 <p className="text-secondary text-sm mb-4 line-clamp-3">{latestRelease.sourceCommit?.message ?? "Pending release commit"}</p>
-                {latestRelease.sourceCommit?.sha && (
+                  {latestRelease.sourceCommit?.sha && (
                   <a 
                     href={`https://github.com/hisham-pp/sky-movie/commit/${latestRelease.sourceCommit.sha}`} 
                     target="_blank" 
                     rel="noopener noreferrer"
+                    {...pulseEventAttrs("github_repo_click", { target: "commit", location: "whats_new_latest" }, { immediate: true })}
                     className="text-primary hover:text-primary-container text-sm flex items-center gap-1 transition-colors"
                   >
                     View commit
@@ -117,6 +136,7 @@ export default function WhatsNewClient({ releases, latestVersion }: WhatsNewClie
                     href={(latestRelease.storageFolderUrl || latestRelease.driveFolderUrl)!} 
                     target="_blank" 
                     rel="noopener noreferrer"
+                    {...pulseEventAttrs("github_repo_click", { target: "releases", location: "whats_new_latest" }, { immediate: true })}
                     className="text-primary hover:text-primary-container text-sm flex items-center gap-1 transition-colors"
                   >
                     {latestRelease.storageProvider === 'github-releases' ? 'View on GitHub' : 'Open folder'}
@@ -133,6 +153,7 @@ export default function WhatsNewClient({ releases, latestVersion }: WhatsNewClie
                       href={artifact.downloadUrl} 
                       key={artifact.driveFileId || `${artifact.fileName}-${idx}`} 
                       download
+                      onClick={() => trackReleaseDownload(latestRelease.version, artifact, "whats_new_latest")}
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary flex-shrink-0">
@@ -213,6 +234,7 @@ export default function WhatsNewClient({ releases, latestVersion }: WhatsNewClie
                         href={`https://github.com/hisham-pp/sky-movie/commit/${release.sourceCommit.sha}`} 
                         target="_blank" 
                         rel="noopener noreferrer"
+                        {...pulseEventAttrs("github_repo_click", { target: "commit", location: "whats_new_archive" }, { immediate: true })}
                         className="text-primary hover:text-primary-container text-sm flex items-center gap-1 transition-colors"
                       >
                         View commit
@@ -230,6 +252,7 @@ export default function WhatsNewClient({ releases, latestVersion }: WhatsNewClie
                         href={(release.storageFolderUrl || release.driveFolderUrl)!} 
                         target="_blank" 
                         rel="noopener noreferrer"
+                        {...pulseEventAttrs("github_repo_click", { target: "releases", location: "whats_new_archive" }, { immediate: true })}
                         className="text-primary hover:text-primary-container text-sm flex items-center gap-1 transition-colors"
                       >
                         {release.storageProvider === 'github-releases' ? 'View on GitHub' : 'Open folder'}
@@ -246,6 +269,7 @@ export default function WhatsNewClient({ releases, latestVersion }: WhatsNewClie
                           href={artifact.downloadUrl} 
                           key={artifact.driveFileId || `${artifact.fileName}-${idx}`} 
                           download
+                          onClick={() => trackReleaseDownload(release.version, artifact, "whats_new_archive")}
                         >
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary flex-shrink-0">

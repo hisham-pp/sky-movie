@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pulseEventAttrs } from "../../pulse-attrs";
 
 const siteUrl = "https://sky-movie-website.vercel.app";
 
@@ -259,6 +260,7 @@ export default function OrganizeCollectionPage() {
             <div className="flex flex-wrap justify-center gap-4">
               <Link
                 href="/#downloads"
+                {...pulseEventAttrs("download_cta_click", { location: "guide_organize" }, { immediate: true })}
                 className="px-6 py-3 bg-primary text-on-primary font-label-md rounded-xl hover:scale-105 active:scale-95 transition-all text-sm flex items-center gap-2"
               >
                 <span className="material-symbols-outlined text-sm">download</span>

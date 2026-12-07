@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { Analytics as PulseAnalytics } from "pulse-analytics-sdk";
 import "./globals.css";
 
 const siteUrl = "https://sky-movie-website.vercel.app";
@@ -174,6 +175,13 @@ export default function RootLayout({
       <body>
         {children}
         <Analytics />
+        <PulseAnalytics
+          appId="sky-movie"
+          endpoint={
+            process.env.NEXT_PUBLIC_PULSE_ANALYTICS_ENDPOINT ||
+            "https://pulse-analytics-sand.vercel.app/api/collect"
+          }
+        />
       </body>
     </html>
   );

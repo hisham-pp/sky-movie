@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pulseEventAttrs } from "../../pulse-attrs";
 
 const siteUrl = "https://sky-movie-website.vercel.app";
 
@@ -216,6 +217,7 @@ export default function LinuxInstallationGuidePage() {
                 href="https://github.com/hisham-pp/sky-movie/releases"
                 target="_blank"
                 rel="noopener noreferrer"
+                {...pulseEventAttrs("github_repo_click", { target: "releases", location: "guide_linux_cta" }, { immediate: true })}
                 className="px-6 py-3 bg-primary text-on-primary font-label-md rounded-xl hover:scale-105 active:scale-95 transition-all text-sm flex items-center gap-2"
               >
                 <span className="material-symbols-outlined text-sm">open_in_new</span>
