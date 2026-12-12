@@ -4,7 +4,7 @@ import '@/styles/globals.css';
 
 export const metadata: Metadata = {
   title: 'Sky Movie',
-  description: 'Local-first desktop and web movie & TV library manager.',
+  description: 'Desktop and web movie & TV library manager.',
   icons: {
     icon: '/favicon.png',
   },

@@ -1136,7 +1136,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Initial desktop application release
-- Local-first SQLite database for movie and TV show library management
+- SQLite database for movie and TV show library management
 - Folder scanning with automatic metadata matching
 - Built-in media player with progress tracking
 - Support for Windows (x64, ARM64), macOS (x64, ARM64), and Linux (x64, ARM64)

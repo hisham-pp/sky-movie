@@ -140,7 +140,7 @@ export default function ComparisonPage() {
               <tbody className="divide-y divide-white/5">
                 <tr>
                   <td className="py-4 px-4 font-medium text-white">Architecture</td>
-                  <td className="py-4 px-4 text-white font-medium">Local-first desktop app (SQLite)</td>
+                  <td className="py-4 px-4 text-white font-medium">Desktop app (SQLite)</td>
                   <td className="py-4 px-4">Client-Server (central daemon)</td>
                   <td className="py-4 px-4">Local 10-foot home theater PC</td>
                   <td className="py-4 px-4">Standalone player (no library DB)</td>

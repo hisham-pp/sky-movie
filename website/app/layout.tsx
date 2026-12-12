@@ -113,7 +113,7 @@ export default function RootLayout({
           url: "https://github.com/hisham-pp",
         },
         featureList: [
-          "Local-first SQLite storage with zero remote server dependency",
+          "SQLite storage with zero remote server dependency",
           "Fast directory scanning for movies and TV shows",
           "Automated TMDB metadata, poster, and backdrop fetching",
           "Hardware-accelerated video playback powered by native libmpv",
