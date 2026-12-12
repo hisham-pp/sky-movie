@@ -55,6 +55,12 @@
   transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
+.glass-select.has-icon .gs__single-value {
+  position: relative;
+  left: 16px;
+  max-width: calc(100% - 16px);
+}
+
 .glass-select.has-icon .gs__control {
   padding-left: 31px;
 }

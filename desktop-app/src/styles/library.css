@@ -540,13 +540,19 @@
     color 0.22s var(--ease-fluid);
 }
 
-.filter-search-input--single {
-  border-radius: 9999px !important;
-  padding-right: 16px;
+.filter-row .glass-select.has-icon .gs__single-value {
+  left: 16px;
+  top: -5px;
+  max-width: calc(100% - 16px);
 }
 
 .filter-row .glass-select.has-icon .gs__control {
   padding-left: 32px;
+}
+
+.filter-search-input--single {
+  border-radius: 9999px !important;
+  padding-right: 16px;
 }
 
 .filter-row .glass-select .gs__control:hover {
