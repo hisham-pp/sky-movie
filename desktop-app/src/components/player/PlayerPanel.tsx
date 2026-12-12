@@ -26,6 +26,7 @@ export function PlayerPanel({
   const playerStyle = settings?.playerStyle ?? 'youtube';
   const resumePlayback = settings?.resumePlayback ?? true;
   const [mpvAvailable, setMpvAvailable] = useState<boolean | null>(null);
+  const [fallbackMediaFileId, setFallbackMediaFileId] = useState<number | null>(null);
   const handleEnded = () => {
     if (onEnded) {
       onEnded();
@@ -53,10 +54,20 @@ export function PlayerPanel({
   // Wait until we know which engine is available
   if (mpvAvailable === null) return null;
 
-  if (mpvAvailable) {
+  if (mpvAvailable && fallbackMediaFileId !== player.mediaFileId) {
     return (
       <div className="player">
-        <MpvPlayer player={player} playerStyle={playerStyle} resumePlayback={resumePlayback} onOpenExternal={onOpenExternal} onEnded={handleEnded} />
+        <MpvPlayer
+          player={player}
+          playerStyle={playerStyle}
+          resumePlayback={resumePlayback}
+          onOpenExternal={onOpenExternal}
+          onEnded={handleEnded}
+          onFallback={(error) => {
+            console.warn('[PlayerPanel] MPV failed to open media; switching to browser player:', error);
+            setFallbackMediaFileId(player.mediaFileId);
+          }}
+        />
         {onOpenExternal && (
           <button className="player-external-button" onClick={() => onOpenExternal(player.mediaFileId)}>
             <ExternalLink size={15} />

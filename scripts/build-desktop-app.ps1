@@ -165,10 +165,7 @@ try {
   Write-Host "`n1/3 Installing workspace dependencies..." -ForegroundColor Cyan
   Invoke-Step pnpm install
 
-  Write-Host "`n2/3 Building desktop app bundles..." -ForegroundColor Cyan
-  Invoke-Step pnpm --filter "@sky-movie/desktop-app" run build
-
-  Write-Host "`n3/3 Packaging desktop app (including the native MPV addon)..." -ForegroundColor Cyan
+  Write-Host "`n2/2 Building and packaging desktop app (including the native MPV addon)..." -ForegroundColor Cyan
   Stop-WindowsBuildOutputProcesses
   Remove-StaleWindowsBuildOutput
 

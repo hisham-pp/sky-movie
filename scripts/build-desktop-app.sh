@@ -44,15 +44,11 @@ echo "Repository: $REPO_ROOT"
 echo "Target: $TARGET"
 
 echo
-echo "1/3 Installing workspace dependencies..."
+echo "1/2 Installing workspace dependencies..."
 pnpm install
 
 echo
-echo "2/3 Building desktop app bundles..."
-pnpm --filter "@sky-movie/desktop-app" run build
-
-echo
-echo "3/3 Packaging desktop app (including the native MPV addon)..."
+echo "2/2 Building and packaging desktop app (including the native MPV addon)..."
 rm -rf "$DIST_PATH"
 pnpm --filter "@sky-movie/desktop-app" run "$(package_script_for_target)"
 
