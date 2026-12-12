@@ -60,6 +60,7 @@ export function SearchTab() {
   // effect re-runs the provider search whenever this or a filter changes, so
   // typing only drives suggestions — providers are hit on explicit intent.
   const [submitted, setSubmitted] = useState(urlQ?.trim() || '');
+  const [category, setCategory] = useState<Category>('all');
 
   useEffect(() => {
     if (urlQ && urlQ.trim() && urlQ.trim() !== submitted) {
@@ -69,7 +70,6 @@ export function SearchTab() {
       addRecentSearch(q);
     }
   }, [urlQ]);
-  const [category, setCategory] = useState<Category>('all');
   const [quality, setQuality] = useState('all');
   const [sortBy, setSortBy] = useState<SortBy>('seeds');
   const [showFilters, setShowFilters] = useState(false);

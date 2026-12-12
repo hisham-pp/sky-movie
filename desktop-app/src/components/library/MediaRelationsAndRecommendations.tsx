@@ -96,8 +96,11 @@ export const MediaRelationsAndRecommendations = memo(function MediaRelationsAndR
         navigate(`/shows/${item.libraryItemId}`);
       }
     } else {
-      // Deep link to torrent search tab with this title
-      navigate(`/torrents?tab=search&q=${encodeURIComponent(item.title)}`);
+      // Open the real download search route. The old /torrents URL is not an
+      // app route and rendered the global 404 page.
+      const query = [item.title, item.releaseYear].filter(Boolean).join(' ');
+      const params = new URLSearchParams({ q: query });
+      navigate(`/downloads/search?${params.toString()}`);
     }
   };
 
