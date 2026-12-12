@@ -1,4 +1,5 @@
 import * as queries from '@/queries';
+import { trackSpecialEvent } from 'pulse-analytics-sdk';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type {
@@ -141,6 +142,7 @@ export function useLibraryController() {
       });
 
       if (result) {
+        trackSpecialEvent('library_scan_completed', { media_kind: scanMode });
         setLastScan(result);
         setStatus(`Scanned ${result.scannedFiles} files from ${result.folder.name}`);
         const metadataSummary = await loadScannedMovieMetadata(result.movieIds);
@@ -201,6 +203,7 @@ export function useLibraryController() {
         matcherStrategy,
         extractFileMetadata
       });
+      trackSpecialEvent('library_scan_completed', { media_kind: scanMode });
       const scannedFiles = results.reduce((total, result) => total + result.scannedFiles, 0);
       const movieIds = results.flatMap((result) => result.movieIds);
       setLastScan(results.at(-1) ?? null);

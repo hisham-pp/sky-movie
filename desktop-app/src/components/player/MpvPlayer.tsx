@@ -1,6 +1,7 @@
 'use client';
 
 import * as queries from '@/queries';
+import { trackSpecialEvent } from 'pulse-analytics-sdk';
 import React, {
   useCallback,
   useEffect,
@@ -253,6 +254,7 @@ export function MpvPlayer({
     const savedDur = player.watchProgress?.durationSeconds ?? 0;
     let posRestored = false;
     let eofFired = false;
+    let playbackStartedEventSent = false;
 
     const unsubFrame  = queries.onMpvFrame(drawFrame);
     const unsubEvent  = queries.onMpvEvent(ev => {
@@ -268,6 +270,9 @@ export function MpvPlayer({
         if (ev.name === 'eof-reached' && typeof ev.value === 'boolean') {
           if (ev.value && !eofFired) {
             eofFired = true;
+            trackSpecialEvent('media_playback_completed', {
+              media_kind: player.metadata?.mediaKind ?? 'unknown'
+            });
             const s = stateRef.current;
             if (s.duration > 0) {
               savePlaybackProgress(player, Math.floor(s.duration), Math.floor(s.duration), true).catch(() => {});
@@ -280,6 +285,12 @@ export function MpvPlayer({
       }
       if (ev.type === 'file-loaded') {
         updateState({ buffering: false });
+        if (!playbackStartedEventSent) {
+          playbackStartedEventSent = true;
+          trackSpecialEvent('media_playback_started', {
+            media_kind: player.metadata?.mediaKind ?? 'unknown'
+          });
+        }
         if (!posRestored && resumeRef.current && savedPos > 5 && !player.watchProgress?.completed) {
           const dur = stateRef.current.duration || savedDur;
           if (dur - savedPos > 10) queries.mpvSeek(savedPos).catch(() => {});

@@ -1,4 +1,5 @@
 import * as torrentApi from '@/queries/torrents';
+import { trackSpecialEvent } from 'pulse-analytics-sdk';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   AddMagnetRequest,
@@ -8,6 +9,7 @@ import type {
   TorrentSearchRequest,
   TorrentSearchResult,
   TorrentSettings,
+  TorrentStatus,
 } from '@shared/ipc';
 
 
@@ -17,12 +19,26 @@ export function useTorrentDownloads() {
   const [torrents, setTorrents] = useState<TorrentInfo[]>([]);
   const [stats, setStats] = useState<TorrentGlobalStats>({ downloadSpeed: 0, uploadSpeed: 0, activeTorrents: 0, totalTorrents: 0 });
   const [loading, setLoading] = useState(true);
+  const completedEventSent = useRef(new Set<string>());
+  const knownStatuses = useRef(new Map<string, TorrentStatus>());
 
   const refresh = useCallback(async () => {
     const [list, globalStats] = await Promise.all([
       torrentApi.torrentList(),
       torrentApi.torrentStats(),
     ]);
+    for (const torrent of list) {
+      const previousStatus = knownStatuses.current.get(torrent.id);
+      if (torrent.status === 'completed' && previousStatus && previousStatus !== 'completed') {
+        if (!completedEventSent.current.has(torrent.id)) {
+          completedEventSent.current.add(torrent.id);
+          trackSpecialEvent('download_completed', { download_kind: 'torrent' });
+        }
+      } else if (torrent.status !== 'completed') {
+        completedEventSent.current.delete(torrent.id);
+      }
+      knownStatuses.current.set(torrent.id, torrent.status);
+    }
     setTorrents(list);
     setStats(globalStats);
   }, []);
@@ -32,6 +48,17 @@ export function useTorrentDownloads() {
     refresh().finally(() => setLoading(false));
 
     const unsub = torrentApi.onTorrentProgress((ev: TorrentProgressEvent) => {
+      const previousStatus = knownStatuses.current.get(ev.id);
+      if (ev.status === 'completed' && previousStatus !== 'completed') {
+        if (!completedEventSent.current.has(ev.id)) {
+          completedEventSent.current.add(ev.id);
+          trackSpecialEvent('download_completed', { download_kind: 'torrent' });
+        }
+      } else {
+        completedEventSent.current.delete(ev.id);
+      }
+      knownStatuses.current.set(ev.id, ev.status);
+
       setTorrents((prev) =>
         prev.map((t) =>
           t.id === ev.id
@@ -69,6 +96,10 @@ export function useTorrentDownloads() {
   const recheck       = useCallback((id: string) => torrentApi.torrentRecheck(id).then(refresh), [refresh]);
   const addMagnet     = useCallback(async (req: AddMagnetRequest) => {
     const info = await torrentApi.torrentAddMagnet(req);
+    if (info.status !== 'paused' && info.status !== 'completed' && info.status !== 'error') {
+      trackSpecialEvent('download_started', { download_kind: 'torrent' });
+    }
+    knownStatuses.current.set(info.id, info.status);
     await refresh();
     return info;
   }, [refresh]);

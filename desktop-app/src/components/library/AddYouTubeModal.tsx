@@ -1,7 +1,8 @@
 'use client';
 
-import { memo, useState, useEffect, useCallback } from 'react';
+import { memo, useState, useEffect, useCallback, useRef } from 'react';
 import { Download, Youtube } from 'lucide-react';
+import { trackSpecialEvent } from 'pulse-analytics-sdk';
 import { Modal, Button } from '../common';
 import type { YouTubeProgressEvent } from '@shared/ipc';
 import { getSettings } from '@/queries/settings';
@@ -22,6 +23,7 @@ export const AddYouTubeModal = memo(function AddYouTubeModal({
   const [progress, setProgress] = useState<YouTubeProgressEvent | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
+  const completionEventSent = useRef(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -36,6 +38,7 @@ export const AddYouTubeModal = memo(function AddYouTubeModal({
       setProgress(null);
       setError(null);
       setIsDownloading(false);
+      completionEventSent.current = false;
     }
   }, [isOpen]);
 
@@ -45,6 +48,10 @@ export const AddYouTubeModal = memo(function AddYouTubeModal({
         if (event.url === url) {
           setProgress(event);
           if (event.status === 'completed') {
+            if (!completionEventSent.current) {
+              completionEventSent.current = true;
+              trackSpecialEvent('download_completed', { download_kind: 'youtube' });
+            }
             setIsDownloading(false);
             onAdded();
             onClose();
@@ -62,9 +69,13 @@ export const AddYouTubeModal = memo(function AddYouTubeModal({
     if (!url || !selectedFolderPath) return;
     setError(null);
     setIsDownloading(true);
-    
-    (window as any).skyMovie?.downloadYouTubeVideo?.({ url, folderPath: selectedFolderPath })
-      ?.catch((err: any) => {
+    completionEventSent.current = false;
+    const downloadPromise = (window as any).skyMovie?.downloadYouTubeVideo?.({ url, folderPath: selectedFolderPath });
+    if (downloadPromise) {
+      trackSpecialEvent('download_started', { download_kind: 'youtube' });
+    }
+
+    downloadPromise?.catch((err: any) => {
         setError(err.message);
         setIsDownloading(false);
       });
