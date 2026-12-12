@@ -1,6 +1,7 @@
 'use client';
 
 import * as queries from '@/queries';
+import dynamic from 'next/dynamic';
 import { useState, useCallback, useMemo, useEffect, useRef, type ReactNode } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { MetadataMatchDialog } from '../scan/MetadataMatchDialog';
@@ -13,12 +14,16 @@ import { useGlobalKeyboardShortcuts } from '@/hooks/useGlobalKeyboardShortcuts';
 import { LoadingScreen } from './LoadingScreen';
 import { LastWatchedButton } from '../library/LastWatchedButton';
 import { FloatingPlayer } from '../player/FloatingPlayer';
-import { OnboardingFlow } from '../onboarding/OnboardingFlow';
 import { LAUNCH_ONBOARDING_EVENT } from '@/config/events';
 import { useResumePlayback } from '@/hooks/useResumePlayback';
 import type { LastWatchedInfo, Movie, TvShow, Playlist, AppTheme } from '@/types';
 import type { ViewMode } from '@/types';
 import { ALL_NAV_ITEMS } from '@/config/navItems';
+
+const OnboardingFlow = dynamic(
+  () => import('../onboarding/OnboardingFlow').then((module) => module.OnboardingFlow),
+  { ssr: false },
+);
 
 export function AppLayout({ children }: { children: ReactNode }) {
   return (

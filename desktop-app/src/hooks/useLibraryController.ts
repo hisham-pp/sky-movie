@@ -69,6 +69,7 @@ export function useLibraryController() {
   // by the queue itself, so manual selections cancel the queue instead.
   const playlistQueueRef = useRef<{ items: PlaylistItem[]; index: number } | null>(null);
   const queueNavigationRef = useRef(false);
+  const previousQuery = useRef(query);
 
   useEffect(() => {
     void refreshAll().catch((error) => {
@@ -77,6 +78,9 @@ export function useLibraryController() {
   }, []);
 
   useEffect(() => {
+    if (previousQuery.current === query) return;
+    previousQuery.current = query;
+
     const timer = setTimeout(() => {
       void refreshLists().catch((error) => {
         setStatus(`Refresh failed: ${formatError(error)}`);
@@ -86,10 +90,16 @@ export function useLibraryController() {
   }, [query]);
 
   async function refreshAll() {
-    const [nextSettings, nextSummary, nextPlaylists] = await Promise.all([
+    const [nextSettings, nextSummary, nextPlaylists, nextMovies, nextShows, nextUnmatchedFiles] = await Promise.all([
       queries.getSettings(),
       queries.getLibrarySummary(),
-      queries.getPlaylists()
+      queries.getPlaylists(),
+      queries.getMovies(query),
+      queries.getShows(query),
+      queries.getUnmatchedFiles().catch((error) => {
+        console.error('Failed to fetch unmatched files:', error);
+        return [];
+      })
     ]);
 
     const storedTheme = localStorage.getItem('sky-movie:theme') as AppTheme | null;
@@ -101,8 +111,9 @@ export function useLibraryController() {
     setLibraryFolders(nextSettings.libraryFolders ?? []);
     setSummary(nextSummary);
     setPlaylists(nextPlaylists);
-    await refreshLists();
-    await refreshUnmatchedFiles();
+    setMovies(nextMovies);
+    setShows(nextShows);
+    setUnmatchedFiles(nextUnmatchedFiles);
   }
 
   async function refreshLists() {

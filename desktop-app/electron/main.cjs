@@ -193,8 +193,9 @@ app.whenReady().then(async () => {
     }
 
     activeServerUrl = serverUrl;
-    await waitForServer(serverUrl);
-    await createWindow(serverUrl);
+    const appUrl = new URL('/movies', serverUrl).toString();
+    await waitForServer(appUrl);
+    await createWindow(appUrl);
     updateService.startPeriodicChecks();
 
     app.on('activate', () => {

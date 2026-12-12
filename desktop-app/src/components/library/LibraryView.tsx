@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import type {
   Episode,
@@ -18,11 +19,18 @@ import type { ViewMode } from '../../types';
 import { BrowseMoviesPage } from './BrowseMoviesPage';
 import { BrowseTvShowsPage } from './BrowseTvShowsPage';
 import { BrowsePlaylistsPage } from './BrowsePlaylistsPage';
-import { MovieDetailPage } from './MovieDetailPage';
-import { SeriesDetailPage } from './SeriesDetailPage';
-import { PlaylistDetailPage } from '../playlist/PlaylistDetailPage';
 import { CreatePlaylistModal } from '../playlist/CreatePlaylistModal';
 import { EditPlaylistModal } from '../playlist/EditPlaylistModal';
+
+const MovieDetailPage = dynamic(
+  () => import('./MovieDetailPage').then((module) => module.MovieDetailPage),
+);
+const SeriesDetailPage = dynamic(
+  () => import('./SeriesDetailPage').then((module) => module.SeriesDetailPage),
+);
+const PlaylistDetailPage = dynamic(
+  () => import('../playlist/PlaylistDetailPage').then((module) => module.PlaylistDetailPage),
+);
 
 type MetadataResult = MovieMetadataSearchResult | TvMetadataSearchResult;
 
