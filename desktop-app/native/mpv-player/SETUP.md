@@ -62,15 +62,16 @@ Or as part of the full build:
 npm run build
 ```
 
-## Enabling hardware decoding (optional)
+## Hardware decoding
 
-In `mpvService.ts`, change the `hwdec` option:
+Hardware decoding is enabled by default with mpv's automatic mode. To disable
+it, change the `hwdec` option in `src/mpv_player.cc`:
 
-```ts
-mpv_set_option_string(handle_, "hwdec", "auto");  // auto-detect GPU API
+```cpp
+mpv_set_option_string(handle_, "hwdec", "no");  // force software decoding
 ```
 
-Options: `"no"` (safe default), `"auto"`, `"dxva2"`, `"d3d11va"`, `"nvdec"`, `"cuda"`
+Options include `"no"`, `"auto"`, `"dxva2"`, `"d3d11va"`, `"nvdec"`, and `"cuda"`.
 
 ## Fallback
 

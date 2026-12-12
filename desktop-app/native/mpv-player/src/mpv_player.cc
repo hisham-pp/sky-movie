@@ -80,7 +80,7 @@ class MpvPlayer : public Napi::ObjectWrap<MpvPlayer> {
     if (opts.Has("onFrameReady") && opts.Get("onFrameReady").IsFunction()) {
       frame_tsfn_ = Napi::ThreadSafeFunction::New(
         env, opts.Get("onFrameReady").As<Napi::Function>(),
-        "mpv:frame", 0, 1, [](Napi::Env) {}
+        "mpv:frame", 1, 1, [](Napi::Env) {}
       );
     }
 
@@ -114,6 +114,11 @@ class MpvPlayer : public Napi::ObjectWrap<MpvPlayer> {
 
   // ── lifecycle ────────────────────────────────────────────────────────────
   std::atomic<bool> running_   {false};
+  // A full-resolution frame waiting on the JS thread can occupy several MB.
+  // Bound delivery to one frame so a brief renderer stall cannot build an
+  // unbounded queue of stale frames and increase playback latency.
+  std::shared_ptr<std::atomic<bool>> frame_delivery_pending_ =
+      std::make_shared<std::atomic<bool>>(false);
   bool              destroyed_ = false;
 
   // ── TSFNs ────────────────────────────────────────────────────────────────
@@ -132,7 +137,9 @@ class MpvPlayer : public Napi::ObjectWrap<MpvPlayer> {
     }
 
     mpv_set_option_string(handle_, "vo",           "libmpv");
-    mpv_set_option_string(handle_, "hwdec",        "no");
+    // Prefer a compatible hardware decoder, with mpv falling back to software
+    // decoding when the system or selected output cannot use one.
+    mpv_set_option_string(handle_, "hwdec",        "auto");
     mpv_set_option_string(handle_, "audio-display","no");
     mpv_set_option_string(handle_, "idle",         "yes");
     mpv_set_option_string(handle_, "keep-open",    "yes");
@@ -262,6 +269,13 @@ class MpvPlayer : public Napi::ObjectWrap<MpvPlayer> {
         fprintf(stderr, "[mpv_player] RenderLoop: %zu frames rendered\n", frames_rendered);
       }
 
+      if (!frame_tsfn_ || !running_) continue;
+
+      // Drop this frame when the JS thread has not finished the previous one.
+      // A later mpv update will provide a fresher frame after delivery resumes.
+      bool expected = false;
+      if (!frame_delivery_pending_->compare_exchange_strong(expected, true)) continue;
+
       // Copy the rendered buffer so the TSFN lambda can own it independently
       // (frame_buf_ may be modified on the next render iteration while the
       //  lambda is still queued in the TSFN queue waiting to run on the JS thread)
@@ -272,18 +286,17 @@ class MpvPlayer : public Napi::ObjectWrap<MpvPlayer> {
         *render_copy = frame_buf_;   // copy
       }
 
-      if (!frame_tsfn_ || !running_) continue;
-
-      // Deliver pre-rendered RGBA buffer to the JS main thread.
-      // The lambda captures render_copy (shared_ptr — stays alive until JS runs it).
-      frame_tsfn_.NonBlockingCall(
-        [render_copy, fw, fh](Napi::Env env, Napi::Function cb) {
+      // Deliver at most one pre-rendered buffer to the JS main thread.
+      napi_status status = frame_tsfn_.NonBlockingCall(
+        [pending = frame_delivery_pending_, render_copy, fw, fh](Napi::Env env, Napi::Function cb) {
           // This runs on the JS main thread; only a memcpy + JS Buffer alloc here.
           auto buf = Napi::Buffer<uint8_t>::Copy(env,
             render_copy->data(), render_copy->size());
           cb.Call({buf, Napi::Number::New(env, fw), Napi::Number::New(env, fh)});
+          pending->store(false);
         }
       );
+      if (status != napi_ok) frame_delivery_pending_->store(false);
     }
 
     fprintf(stderr, "[mpv_player] RenderLoop exiting (total frames: %zu)\n", frames_rendered);
