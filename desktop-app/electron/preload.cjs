@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('electronWindow', {
   minimize: () => ipcRenderer.invoke('window:minimize'),
   maximize: () => ipcRenderer.invoke('window:maximize'),
   close: () => ipcRenderer.invoke('window:close'),
+  chooseFolder: (title) => ipcRenderer.invoke('dialog:choose-folder', title),
   isMaximized: () => ipcRenderer.invoke('window:isMaximized'),
   moveBy: (deltaX, deltaY) => ipcRenderer.send('window:move-by', { deltaX, deltaY }),
   onMaximizeChange: (callback) => {

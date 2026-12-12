@@ -7,7 +7,9 @@ import type { TorrentCategory, TorrentSearchResult } from '@/types';
 import { useTorrentSearch, useTorrentDownloads } from '../../hooks/useTorrent';
 import { useTmdbSuggestions, type TmdbSuggestion } from '../../hooks/useTmdbSuggestions';
 import { formatBytes } from './utils';
-import { GlassSelect, Tooltip } from '../common';
+import { GlassSelect, Tooltip, Modal, Button } from '../common';
+import * as queries from '@/queries';
+import { useTorrentSettings } from '../../hooks/useTorrent';
 
 const QUALITY_OPTIONS = ['all', '2160p', '1080p', '720p', '480p', 'HDR', 'x265', 'x264', 'HEVC', 'BluRay', 'WEBRip'];
 const CATEGORY_OPTIONS: { value: TorrentCategory | 'all'; label: string }[] = [
@@ -80,9 +82,14 @@ export function SearchTab() {
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [downloadSelection, setDownloadSelection] = useState<TorrentSearchResult | null>(null);
+  const [saveFolder, setSaveFolder] = useState('');
+  const [folderName, setFolderName] = useState('');
+  const [fileName, setFileName] = useState('');
 
   const { results, loading, error, search } = useTorrentSearch();
   const { addMagnet } = useTorrentDownloads();
+  const { settings: torrentSettings } = useTorrentSettings();
   const { suggestions, loading: suggestLoading, tmdbEnabled } = useTmdbSuggestions(query);
 
   const listRef = useRef<HTMLDivElement>(null);
@@ -171,16 +178,37 @@ export function SearchTab() {
     }
   };
 
-  const handleDownload = async (result: TorrentSearchResult) => {
-    setAddingId(result.id);
+  const handleDownload = (result: TorrentSearchResult) => {
+    setDownloadError(null);
+    setDownloadSelection(result);
+    setSaveFolder(torrentSettings?.downloadPath ?? '');
+    setFolderName(result.title.replace(/[<>:"/\\|?*\x00-\x1F]/g, '').replace(/\.+$/g, '').trim());
+    setFileName(result.title.replace(/[<>:"/\\|?*\x00-\x1F]/g, '').replace(/\.+$/g, '').trim());
+  };
+
+  const confirmDownload = async () => {
+    if (!downloadSelection || !saveFolder.trim() || !folderName.trim() || !fileName.trim()) return;
+    setAddingId(downloadSelection.id);
     setDownloadError(null);
     try {
-      await addMagnet({ magnetUri: result.magnetUri, category: result.category });
+      await addMagnet({
+        magnetUri: downloadSelection.magnetUri,
+        category: downloadSelection.category,
+        savePath: saveFolder.trim(),
+        folderName: folderName.trim(),
+        fileName: fileName.trim(),
+      });
+      setDownloadSelection(null);
     } catch (error) {
       setDownloadError(error instanceof Error ? error.message : 'Could not start the torrent download.');
     } finally {
       setAddingId(null);
     }
+  };
+
+  const browseSaveFolder = async () => {
+    const selected = await queries.chooseFolder('Choose download folder');
+    if (selected) setSaveFolder(selected);
   };
 
   const handleStream = async (result: TorrentSearchResult) => {
@@ -342,7 +370,7 @@ export function SearchTab() {
 
       {/* Results */}
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
-        {downloadError && (
+        {downloadError && !downloadSelection && (
           <div role="alert" className="rounded-lg border border-red-400/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
             Could not start download: {downloadError}
           </div>
@@ -383,6 +411,75 @@ export function SearchTab() {
           />
         ))}
       </div>
+
+      <Modal
+        isOpen={Boolean(downloadSelection)}
+        onClose={() => { if (!addingId) setDownloadSelection(null); }}
+        title="Download file"
+        maxWidth="medium"
+      >
+        {downloadSelection && (
+          <div className="p-4 space-y-4">
+            <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
+              <div className="text-xs uppercase tracking-wide text-white/40">Selected release</div>
+              <div className="mt-1 text-sm text-white/85">{downloadSelection.title}</div>
+              <div className="mt-1 text-xs text-white/40">{formatBytes(downloadSelection.size)} · {downloadSelection.quality ?? 'Quality not listed'}</div>
+            </div>
+
+            <label className="block space-y-1.5">
+              <span className="text-sm font-medium text-white/70">File name</span>
+              <input
+                className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30"
+                value={fileName}
+                onChange={(event) => setFileName(event.target.value)}
+                placeholder="Movie title"
+                disabled={Boolean(addingId)}
+                autoFocus
+              />
+              <span className="block text-xs text-white/35">The primary video in this release will use this name; its file extension is kept.</span>
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="text-sm font-medium text-white/70">Save in folder</span>
+              <div className="flex gap-2">
+                <input
+                  className="min-w-0 flex-1 px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white/80 focus:outline-none focus:border-white/30"
+                  value={saveFolder}
+                  onChange={(event) => setSaveFolder(event.target.value)}
+                  placeholder="Choose a parent folder"
+                  disabled={Boolean(addingId)}
+                />
+                <Button variant="secondary" onClick={browseSaveFolder} disabled={Boolean(addingId)}>Browse</Button>
+              </div>
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="text-sm font-medium text-white/70">New folder name</span>
+              <input
+                className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-white focus:outline-none focus:border-white/30"
+                value={folderName}
+                onChange={(event) => setFolderName(event.target.value)}
+                placeholder="Movie title"
+                disabled={Boolean(addingId)}
+              />
+            </label>
+
+            {downloadError && <div role="alert" className="text-sm text-red-300">{downloadError}</div>}
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-white/10">
+              <Button variant="secondary" onClick={() => setDownloadSelection(null)} disabled={Boolean(addingId)}>Cancel</Button>
+              <Button
+                variant="primary"
+                icon={<Download size={15} />}
+                onClick={confirmDownload}
+                disabled={!saveFolder.trim() || !folderName.trim() || !fileName.trim() || Boolean(addingId)}
+              >
+                {addingId ? 'Preparing…' : 'Start download'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

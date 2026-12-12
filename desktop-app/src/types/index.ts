@@ -738,6 +738,8 @@ export interface TorrentSearchRequest {
 export interface AddMagnetRequest {
   magnetUri: string;
   savePath?: string;
+  folderName?: string;
+  fileName?: string;
   category?: TorrentCategory;
   sequential?: boolean;
   paused?: boolean;

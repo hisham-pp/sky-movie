@@ -8,13 +8,15 @@
  * Linux:   links against system libmpv (apt install libmpv-dev)
  */
 
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
+const require = createRequire(import.meta.url);
 
 if (process.platform === 'win32') {
   const libPath = join(ROOT, 'desktop-app', 'native', 'mpv-player', 'lib', 'mpv.lib');
@@ -25,12 +27,16 @@ if (process.platform === 'win32') {
 }
 
 console.log(`build-native: compiling mpv_player addon for Electron (${process.platform})…`);
-execSync(
-  'electron-rebuild -f -m . && node ../../../scripts/copy-native.mjs',
-  {
-    cwd: join(ROOT, 'desktop-app', 'native', 'mpv-player'),
-    stdio: 'inherit',
-    shell: true,
-  }
-);
+const appDir = join(ROOT, 'desktop-app');
+const nativeDir = join(appDir, 'native', 'mpv-player');
+const rebuildMain = require.resolve('@electron/rebuild', { paths: [appDir, ROOT] });
+const rebuildBin = join(dirname(rebuildMain), 'cli.js');
+execFileSync(process.execPath, [rebuildBin, '-f', '-m', '.'], {
+  cwd: nativeDir,
+  stdio: 'inherit'
+});
+execFileSync(process.execPath, [join(__dirname, 'copy-native.mjs')], {
+  cwd: nativeDir,
+  stdio: 'inherit'
+});
 console.log('build-native: done.');
