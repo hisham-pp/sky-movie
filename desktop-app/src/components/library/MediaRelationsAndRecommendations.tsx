@@ -249,6 +249,13 @@ export const MediaRelationsAndRecommendations = memo(function MediaRelationsAndR
                       </div>
                     )}
 
+                    <div className="recommendation-card-caption">
+                      <span className="media-card-title">{item.title}</span>
+                      {item.releaseYear && (
+                        <span className="media-card-subtitle">{item.releaseYear}</span>
+                      )}
+                    </div>
+
                     {/* Top Left Library Status Badge */}
                     {item.inLibrary ? (
                       <span className="in-library-badge" title="Already in your library">
@@ -271,10 +278,6 @@ export const MediaRelationsAndRecommendations = memo(function MediaRelationsAndR
                     )}
                   </div>
 
-                  <span className="media-card-title">{item.title}</span>
-                  <span className="media-card-subtitle">
-                    {item.releaseYear ? `${item.releaseYear}` : ''}
-                  </span>
                 </button>
               </Tooltip>
             ))}
