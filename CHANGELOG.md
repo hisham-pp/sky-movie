@@ -5,6 +5,21 @@ All notable changes to Sky Movie will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-12
+
+### Added
+
+- overlay media titles and years on recommendation cards (Hisham)
+- optimize component loading and improve query handling (Hisham)
+
+### Other
+
+- style(desktop-app): refine glass-select icon alignment and spacing (Hisham)
+- style(desktop-app): refine search modal animations and backdrop effects (Hisham)
+- style(desktop-app): improve focus visibility in toolbar controls (Hisham)
+- chore(desktop-app): remove electron-vite and unused build dependencies (Hisham)
+- docs: standardize product descriptions and remove local-first terminology (Hisham)
+
 ## [1.0.6] - 2026-12-12
 
 ### Added
@@ -1255,3 +1270,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [1.0.4]: https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.4
 [1.0.5]: https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.5
 [1.0.6]: https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.6
+[1.1.0]: https://github.com/hisham-pp/sky-movie/releases/tag/v1.1.0
