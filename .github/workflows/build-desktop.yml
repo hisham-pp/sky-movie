@@ -90,6 +90,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
+      - name: Build bundled MPV addon (Windows x64)
+        if: runner.os == 'Windows' && matrix.arch == 'x64'
+        shell: pwsh
+        run: |
+          node scripts/download-libmpv.mjs
+          node scripts/build-native.mjs
+          if (!(Test-Path 'desktop-app/resources/mpv/mpv_player.node')) { throw 'MPV addon was not produced.' }
+          if (!(Test-Path 'desktop-app/resources/mpv/mpv-2.dll')) { throw 'libmpv runtime was not downloaded.' }
+
       - name: Cache Electron and electron-builder downloads
         uses: actions/cache@v4
         with:
