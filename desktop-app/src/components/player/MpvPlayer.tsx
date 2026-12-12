@@ -46,6 +46,7 @@ export function MpvPlayer({
   isFloating = false,
   onOpenExternal,
   onEnded,
+  onFallback,
   onFloatingExpand,
   onFloatingClose
 }: {
@@ -55,6 +56,7 @@ export function MpvPlayer({
   isFloating?: boolean;
   onOpenExternal?(mediaFileId: number): void;
   onEnded?(): void;
+  onFallback?(error: unknown): void;
   onFloatingExpand?(): void;
   onFloatingClose?(): void;
 }) {
@@ -246,7 +248,10 @@ export function MpvPlayer({
       mediaFileId:  player.mediaFileId,
       renderWidth:  Math.round(width)  || 1280,
       renderHeight: Math.round(height) || 720
-    }).catch(err => setError(String(err)));
+    }).catch(err => {
+      if (onFallback) onFallback(err);
+      else setError(String(err));
+    });
 
     queries.mpvSetVolume(stateRef.current.volume).catch(() => {});
 

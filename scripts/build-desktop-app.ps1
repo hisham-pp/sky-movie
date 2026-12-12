@@ -162,16 +162,13 @@ Push-Location $repoRoot
 try {
   $env:CSC_IDENTITY_AUTO_DISCOVERY = "false"
 
-  Write-Host "`n1/4 Installing workspace dependencies..." -ForegroundColor Cyan
+  Write-Host "`n1/3 Installing workspace dependencies..." -ForegroundColor Cyan
   Invoke-Step pnpm install
 
-  Write-Host "`n2/4 Rebuilding native modules for Electron..." -ForegroundColor Cyan
-  Invoke-Step pnpm --filter "@sky-movie/desktop-app" run rebuild:electron
-
-  Write-Host "`n3/4 Building desktop app bundles..." -ForegroundColor Cyan
+  Write-Host "`n2/3 Building desktop app bundles..." -ForegroundColor Cyan
   Invoke-Step pnpm --filter "@sky-movie/desktop-app" run build
 
-  Write-Host "`n4/4 Packaging desktop app..." -ForegroundColor Cyan
+  Write-Host "`n3/3 Packaging desktop app (including the native MPV addon)..." -ForegroundColor Cyan
   Stop-WindowsBuildOutputProcesses
   Remove-StaleWindowsBuildOutput
 
