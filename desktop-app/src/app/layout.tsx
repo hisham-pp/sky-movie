@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Analytics } from 'pulse-analytics-sdk';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
@@ -20,7 +21,13 @@ export default function RootLayout({
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics
+          appId="sky-movie-desktop"
+          endpoint="https://pulse-analytics-sand.vercel.app/api/collect"
+        />
+      </body>
     </html>
   );
 }
