@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useMemo, useCallback, useEffect, useRef, useState, MouseEvent } from 'react';
+import { memo, useMemo, useCallback, useEffect, useLayoutEffect, useRef, useState, MouseEvent } from 'react';
 import { Search, Film, Tv, ListMusic, X, Download, Settings, ChevronRight } from 'lucide-react';
 import type { Movie, TvShow, Playlist } from '@shared/ipc';
 import { ALL_NAV_ITEMS } from '../../config/navItems';
@@ -69,7 +69,7 @@ export const SearchPill = memo(function SearchPill({
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   // Synchronize opening/closing animation state
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (isOpen) {
       setRendered(true);
       setIsClosing(false);
@@ -94,7 +94,7 @@ export const SearchPill = memo(function SearchPill({
         setQuery('');
         setActiveIndex(-1);
         onActiveChange?.(false);
-      }, 230);
+      }, 280);
       return () => clearTimeout(timer);
     }
   }, [isOpen, rendered, onActiveChange]);
