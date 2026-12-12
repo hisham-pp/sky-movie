@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useCallback, useState, useEffect, useMemo } from 'react';
-import { ListMusic, Plus, Search } from 'lucide-react';
+import { ChevronDown, ListMusic, Plus, Search } from 'lucide-react';
 import type { Playlist, PlayMediaResult } from '@shared/ipc';
 import { BannerHero, BannerIndicators } from './BannerHero';
 import { EmptyLibraryState } from './EmptyLibraryState';
@@ -9,6 +9,7 @@ import { SectionTitle } from './SectionTitle';
 import { Button, PillChip } from '../common';
 import { toDisplayImageUrl } from '../../utils/imageUrl';
 import { useSessionScroll } from '../../hooks/useSessionState';
+import { usePagedList } from '../../hooks/usePagedList';
 
 /**
  * Thumbnail that automatically switches/slides across posters in the playlist.
@@ -130,6 +131,14 @@ export const BrowsePlaylistsPage = memo(function BrowsePlaylistsPage({
         (p.description && p.description.toLowerCase().includes(q))
     );
   }, [playlists, search]);
+
+  const {
+    visibleItems: visiblePlaylists,
+    hasMore,
+    remaining,
+    loadMore,
+    sentinelRef
+  } = usePagedList(filteredPlaylists);
 
   const playlistsWithArt = useMemo(
     () =>
@@ -273,37 +282,47 @@ export const BrowsePlaylistsPage = memo(function BrowsePlaylistsPage({
         </div>
 
         {filteredPlaylists.length > 0 ? (
-          <div className="poster-grid playlist-browse-poster-grid">
-            {filteredPlaylists.map((playlist) => (
-              <div
-                key={playlist.id}
-                className="tile playlist-tile"
-                onClick={() => onSelectPlaylist(playlist)}
-              >
-                <div className="poster playlist-card-cover">
-                  <PlaylistThumbnailSlider
-                    posters={playlist.posters}
-                    name={playlist.name}
-                    playlistId={playlist.id}
-                  />
-                  <span className="tile-badge flex items-center gap-1.5">
-                    <ListMusic size={11} />
-                    <span>{playlist.itemCount} ITEM{playlist.itemCount !== 1 ? 'S' : ''}</span>
-                  </span>
-                  <span className="tile-overlay">
-                    <div className="tile-meta">
-                      <strong title={playlist.name}>{playlist.name}</strong>
-                      <small>
-                        {playlist.description && playlist.description !== playlist.name
-                          ? playlist.description
-                          : `${playlist.itemCount} item${playlist.itemCount !== 1 ? 's' : ''}`}
-                      </small>
-                    </div>
-                  </span>
+          <>
+            <div className="poster-grid playlist-browse-poster-grid">
+              {visiblePlaylists.map((playlist) => (
+                <div
+                  key={playlist.id}
+                  className="tile playlist-tile"
+                  onClick={() => onSelectPlaylist(playlist)}
+                >
+                  <div className="poster playlist-card-cover">
+                    <PlaylistThumbnailSlider
+                      posters={playlist.posters}
+                      name={playlist.name}
+                      playlistId={playlist.id}
+                    />
+                    <span className="tile-badge flex items-center gap-1.5">
+                      <ListMusic size={11} />
+                      <span>{playlist.itemCount} ITEM{playlist.itemCount !== 1 ? 'S' : ''}</span>
+                    </span>
+                    <span className="tile-overlay">
+                      <div className="tile-meta">
+                        <strong title={playlist.name}>{playlist.name}</strong>
+                        <small>
+                          {playlist.description && playlist.description !== playlist.name
+                            ? playlist.description
+                            : `${playlist.itemCount} item${playlist.itemCount !== 1 ? 's' : ''}`}
+                        </small>
+                      </div>
+                    </span>
+                  </div>
                 </div>
+              ))}
+            </div>
+            {hasMore && (
+              <div className="load-more-row" ref={sentinelRef}>
+                <button className="load-more-btn" onClick={loadMore}>
+                  <ChevronDown size={16} />
+                  Show more ({remaining} remaining)
+                </button>
               </div>
-            ))}
-          </div>
+            )}
+          </>
         ) : playlists.length > 0 ? (
           <EmptyLibraryState
             icon={<Search size={34} />}

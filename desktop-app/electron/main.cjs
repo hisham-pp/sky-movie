@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, ipcMain, Menu } = require('electron');
+const { app, BrowserWindow, shell, ipcMain, Menu, dialog } = require('electron');
 const path = require('node:path');
 const { fork } = require('node:child_process');
 const http = require('node:http');
@@ -139,6 +139,14 @@ ipcMain.handle('window:close', () => {
 
 ipcMain.handle('window:isMaximized', () => {
   return mainWindow?.isMaximized() ?? false;
+});
+
+ipcMain.handle('dialog:choose-folder', async (_event, title) => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: typeof title === 'string' ? title : 'Choose folder',
+    properties: ['openDirectory', 'createDirectory']
+  });
+  return result.canceled ? null : result.filePaths[0] ?? null;
 });
 
 ipcMain.on('window:move-by', (_event, { deltaX, deltaY }) => {

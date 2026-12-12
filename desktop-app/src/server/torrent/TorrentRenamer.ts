@@ -136,3 +136,26 @@ export function renameTorrentFile(info: TorrentInfo): RenameResult | null {
     return null;
   }
 }
+
+/** Rename the primary video to a name chosen before the download started. */
+export function renameTorrentFileTo(info: TorrentInfo, requestedName: string): RenameResult | null {
+  const mainFile = pickMainVideoFile(info.files);
+  if (!mainFile) return null;
+
+  const ext = extname(mainFile.name).toLowerCase();
+  const cleanName = sanitizeFilename(requestedName.replace(/\.[^.]+$/, ''));
+  if (!cleanName) return null;
+
+  const dir = dirname(join(info.savePath, mainFile.path));
+  const currentPath = join(info.savePath, mainFile.path);
+  const targetPath = join(dir, `${cleanName}${ext}`);
+  if (basename(currentPath) === `${cleanName}${ext}` || !existsSync(currentPath) || existsSync(targetPath)) return null;
+
+  try {
+    renameSync(currentPath, targetPath);
+    return { originalPath: currentPath, renamedPath: targetPath, newName: `${cleanName}${ext}` };
+  } catch (err) {
+    console.error('[TorrentRenamer] custom rename failed', err);
+    return null;
+  }
+}

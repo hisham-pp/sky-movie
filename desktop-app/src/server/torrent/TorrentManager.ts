@@ -16,7 +16,7 @@ import type {
   TorrentStreamProgressUpdate,
   WatchProgressSnapshot,
 } from '@/types';
-import { renameTorrentFile } from './TorrentRenamer';
+import { renameTorrentFile, renameTorrentFileTo } from './TorrentRenamer';
 import { YtsProvider } from './providers/YtsProvider';
 import { TpbProvider } from './providers/TpbProvider';
 import { EztvProvider } from './providers/EztvProvider';
@@ -51,6 +51,7 @@ interface PersistedActiveTorrent {
   savePath:  string;
   category:  TorrentInfo['category'];
   addedAt:   string;
+  fileName?: string;
 }
 
 interface PersistedState {
@@ -111,8 +112,11 @@ export class TorrentManager {
     await svc.init();
 
     svc.on('done', (info: TorrentInfo) => {
-      // Rename file to match app naming convention
-      const renamed = renameTorrentFile(info);
+      const activeEntry = this.activePersisted.find((a) => a.magnetUri.includes(info.infoHash) || info.magnetUri.includes(a.magnetUri));
+      // Use the requested name when provided; otherwise keep the app naming convention.
+      const renamed = activeEntry?.fileName
+        ? renameTorrentFileTo(info, activeEntry.fileName)
+        : renameTorrentFile(info);
       if (renamed) {
         console.log(`[TorrentManager] renamed → "${renamed.newName}"`);
         for (const f of info.files) {
@@ -204,7 +208,9 @@ export class TorrentManager {
   async addMagnet(req: AddMagnetRequest): Promise<TorrentInfo> {
     await this.ensureInit();
 
-    const savePath = req.savePath ?? this.settings.downloadPath;
+    const parentPath = req.savePath ?? this.settings.downloadPath;
+    const folderName = req.folderName?.replace(/[<>:"/\\|?*\x00-\x1F]/g, '').replace(/\.+$/g, '').trim();
+    const savePath = folderName ? join(parentPath, folderName) : parentPath;
     const category = req.category ?? 'other';
 
     const info = await this.service!.addMagnet(req.magnetUri, {
@@ -216,7 +222,7 @@ export class TorrentManager {
     // Persist so we can restore after restart
     const already = this.activePersisted.some((a) => a.magnetUri === req.magnetUri || req.magnetUri.includes(info.infoHash));
     if (!already) {
-      this.activePersisted.push({ magnetUri: req.magnetUri, savePath, category, addedAt: info.addedAt });
+      this.activePersisted.push({ magnetUri: req.magnetUri, savePath, category, addedAt: info.addedAt, fileName: req.fileName?.trim() || undefined });
       this.saveState();
     }
 

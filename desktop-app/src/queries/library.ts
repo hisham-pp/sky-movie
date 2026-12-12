@@ -60,13 +60,8 @@ export async function scanLibraries(request?: ScanLibrariesRequest | string[]): 
 }
 
 export async function chooseFolder(_title?: string): Promise<string | null> {
-  if (typeof window !== 'undefined' && 'showDirectoryPicker' in window) {
-    try {
-      const handle = await (window as any).showDirectoryPicker();
-      return handle.name;
-    } catch {
-      return null;
-    }
+  if (typeof window !== 'undefined' && window.electronWindow?.chooseFolder) {
+    return window.electronWindow.chooseFolder(_title);
   }
   const res = await apiFetch<{ current: string; folders: string[] }>('/api/dialog/choose-folders', { method: 'POST' });
   return res.current || null;

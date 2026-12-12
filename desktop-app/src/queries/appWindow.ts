@@ -2,6 +2,7 @@ interface ElectronWindowAPI {
   minimize: () => Promise<void>;
   maximize: () => Promise<void>;
   close: () => Promise<void>;
+  chooseFolder?: (title?: string) => Promise<string | null>;
   isMaximized?: () => Promise<boolean>;
   moveBy?: (deltaX: number, deltaY: number) => void;
   onMaximizeChange?: (callback: (isMaximized: boolean) => void) => () => void;
