@@ -5,6 +5,17 @@ All notable changes to Sky Movie will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-12
+
+### Added
+
+- add MPV fallback handling and streamline build process (Hisham)
+- integrate native MPV player with libmpv build pipeline (Hisham)
+
+### Fixed
+
+- correct navigation routes and improve search query handling (Hisham)
+
 ## [1.1.0] - 2026-12-12
 
 ### Added
@@ -1271,3 +1282,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [1.0.5]: https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.5
 [1.0.6]: https://github.com/hisham-pp/sky-movie/releases/tag/v1.0.6
 [1.1.0]: https://github.com/hisham-pp/sky-movie/releases/tag/v1.1.0
+[1.1.1]: https://github.com/hisham-pp/sky-movie/releases/tag/v1.1.1
