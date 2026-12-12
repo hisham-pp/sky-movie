@@ -79,6 +79,7 @@ export function SearchTab() {
   const [addingId, setAddingId] = useState<string | null>(null);
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const { results, loading, error, search } = useTorrentSearch();
   const { addMagnet } = useTorrentDownloads();
@@ -172,8 +173,11 @@ export function SearchTab() {
 
   const handleDownload = async (result: TorrentSearchResult) => {
     setAddingId(result.id);
+    setDownloadError(null);
     try {
       await addMagnet({ magnetUri: result.magnetUri, category: result.category });
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : 'Could not start the torrent download.');
     } finally {
       setAddingId(null);
     }
@@ -338,6 +342,12 @@ export function SearchTab() {
 
       {/* Results */}
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
+        {downloadError && (
+          <div role="alert" className="rounded-lg border border-red-400/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+            Could not start download: {downloadError}
+          </div>
+        )}
+
         {loading && (
           <div className="flex items-center justify-center py-16 text-white/30">
             <div className="w-5 h-5 border-2 border-white/20 border-t-white/60 rounded-full animate-spin mr-3" />
